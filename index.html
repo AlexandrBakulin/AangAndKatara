@@ -1,0 +1,4506 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Аанг и Катара: Путь Баланса</title>
+  <style>
+    /* ============================================================
+       БАЗОВЫЙ СБРОС И КЛАССИЧЕСКИЙ СТИЛЬ ХРАМА СТИХИЙ
+       ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-deep: #120e0b;
+      --panel-bg: rgba(20, 16, 13, 0.92);
+      --panel-soft: rgba(31, 25, 20, 0.86);
+      --gold: #d6aa4e;
+      --gold-bright: #f3ce78;
+      --gold-dim: rgba(214, 170, 78, 0.35);
+      --text-main: #f5ecdc;
+      --text-muted: #b7a995;
+      --aang: #f29d38;
+      --aang-glow: rgba(242, 157, 56, 0.35);
+      --katara: #49b6ff;
+      --katara-glow: rgba(73, 182, 255, 0.35);
+      --success: #45d18c;
+      --danger: #eb5757;
+      --radius: 14px;
+      --font-ui: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #241c16 0%, #120e0b 75%);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-root {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Адаптивный контейнер под Canvas 1600x900 с сохранением 16:9 */
+    .stage-wrapper {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      box-shadow: 0 20px 70px rgba(0, 0, 0, 0.78), 0 0 0 2px var(--gold-dim);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #1a1410;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      transition: filter 0.45s ease;
+    }
+
+    #gameCanvas.blurred {
+      filter: blur(8px) brightness(0.62);
+    }
+
+    /* ============================================================
+       HUD ПОВЕРХ ИГРЫ
+       ============================================================ */
+    .hud-bar {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .hud-bar.visible {
+      opacity: 1;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .hud-pill {
+      background: rgba(18, 14, 11, 0.84);
+      border: 1px solid var(--gold-dim);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: clamp(11px, 1.15vw, 14px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-main);
+      backdrop-filter: blur(4px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .hud-badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.88em;
+      letter-spacing: 0.02em;
+    }
+
+    .hud-badge.easy { background: rgba(69, 209, 140, 0.2); color: #7ef2b5; border: 1px solid rgba(69, 209, 140, 0.45); }
+    .hud-badge.normal { background: rgba(214, 170, 78, 0.22); color: var(--gold-bright); border: 1px solid rgba(214, 170, 78, 0.5); }
+    .hud-badge.hard { background: rgba(235, 87, 87, 0.22); color: #ff9c9c; border: 1px solid rgba(235, 87, 87, 0.5); }
+
+    .hud-stat {
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-stat strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .hud-hint {
+      background: rgba(18, 14, 11, 0.72);
+      border: 1px solid rgba(214, 170, 78, 0.22);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: clamp(10px, 1vw, 12.5px);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .hud-hint .aang-c { color: var(--aang); font-weight: 600; }
+    .hud-hint .katara-c { color: var(--katara); font-weight: 600; }
+
+    .hud-btn {
+      background: rgba(18, 14, 11, 0.86);
+      border: 1px solid var(--gold-dim);
+      color: var(--text-main);
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: clamp(11px, 1.1vw, 13px);
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.16s, border-color 0.16s, transform 0.1s;
+    }
+
+    .hud-btn:hover {
+      background: rgba(45, 36, 27, 0.94);
+      border-color: var(--gold);
+    }
+
+    .hud-btn:active {
+      transform: translateY(1px);
+    }
+
+    .hud-btn.muted {
+      color: var(--text-muted);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    /* ============================================================
+       ОВЕРЛЕИ МЕНЮ И ПАУЗЫ
+       ============================================================ */
+    .stage-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(22, 17, 13, 0.72), rgba(10, 8, 6, 0.88));
+      backdrop-filter: blur(5px);
+      z-index: 20;
+      padding: 20px;
+      opacity: 1;
+      transition: opacity 0.25s ease;
+    }
+
+    .stage-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .temple-card {
+      background: var(--panel-bg);
+      border: 1.5px solid var(--gold);
+      border-radius: var(--radius);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(243, 206, 120, 0.22);
+      padding: clamp(18px, 2.5vw, 30px) clamp(20px, 3vw, 36px);
+      max-width: 820px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .menu-emblem {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-dim);
+      background: rgba(214, 170, 78, 0.1);
+      color: var(--gold-bright);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .menu-title {
+      font-size: clamp(24px, 3.2vw, 38px);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      background: linear-gradient(180deg, #fff4d2 0%, #e5b75a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .menu-subtitle {
+      color: var(--text-muted);
+      font-size: clamp(12.5px, 1.35vw, 15px);
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .diff-card {
+      background: rgba(34, 27, 21, 0.85);
+      border: 1.5px solid rgba(214, 170, 78, 0.25);
+      border-radius: 12px;
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: transform 0.16s, border-color 0.16s, background 0.16s, box-shadow 0.16s;
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    .diff-card:hover {
+      border-color: rgba(214, 170, 78, 0.65);
+      transform: translateY(-2px);
+    }
+
+    .diff-card.selected {
+      background: rgba(54, 42, 28, 0.96);
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 1px var(--gold-bright), 0 8px 24px rgba(214, 170, 78, 0.22);
+    }
+
+    .diff-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .diff-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .diff-tag {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+    }
+
+    .diff-specs {
+      list-style: none;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .diff-specs li strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .controls-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .ctrl-box {
+      background: rgba(26, 20, 16, 0.85);
+      border-radius: 10px;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .ctrl-box.aang { border-left: 3px solid var(--aang); }
+    .ctrl-box.katara { border-left: 3px solid var(--katara); }
+
+    .kbd {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      font-family: monospace;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #ebbf60 0%, #c48d2c 100%);
+      color: #1b1308;
+      border: 1px solid #fae09e;
+      border-radius: 11px;
+      padding: 12px 32px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 8px 24px rgba(214, 170, 78, 0.35);
+      transition: transform 0.14s, filter 0.14s, box-shadow 0.14s;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px rgba(214, 170, 78, 0.45);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      background: rgba(38, 30, 23, 0.92);
+      color: var(--text-main);
+      border: 1px solid var(--gold-dim);
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(54, 42, 31, 0.96);
+      border-color: var(--gold);
+    }
+
+    .menu-footer-row {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--gold);
+      cursor: pointer;
+      font-size: 12px;
+      text-decoration: underline;
+      font-family: inherit;
+    }
+
+    .api-drawer {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: rgba(15, 12, 9, 0.85);
+      border: 1px solid var(--gold-dim);
+      border-radius: 10px;
+      text-align: left;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    .api-drawer.open { display: block; }
+
+    .api-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .api-row select, .api-row input {
+      background: rgba(32, 26, 20, 0.95);
+      border: 1px solid var(--gold-dim);
+      color: var(--text-main);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    .api-row input { flex: 1; min-width: 180px; }
+
+    .pause-card {
+      max-width: 420px;
+    }
+
+    .pause-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* Баннер победы (0.8с переход к тестам) */
+    .victory-banner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.92);
+      background: rgba(18, 14, 11, 0.94);
+      border: 2px solid var(--gold-bright);
+      border-radius: 16px;
+      padding: 20px 36px;
+      text-align: center;
+      z-index: 25;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(243, 206, 120, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .victory-banner.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .victory-banner h2 {
+      font-size: 26px;
+      color: var(--gold-bright);
+      margin-bottom: 6px;
+    }
+
+    .victory-banner p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* ============================================================
+       МОДАЛЬНОЕ ОКНО СПЛИТ-СКРИН ТЕСТОВ И ИИ-РЕЗУЛЬТАТОВ
+       ============================================================ */
+    .quiz-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 8, 6, 0.78);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 1;
+      transition: opacity 0.3s ease;
+    }
+
+    .quiz-modal-backdrop.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .quiz-window {
+      width: min(1140px, 96vw);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--panel-bg);
+      border: 1.5px solid var(--gold);
+      border-radius: 18px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(243, 206, 120, 0.22);
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .quiz-window::-webkit-scrollbar { width: 8px; }
+    .quiz-window::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); }
+    .quiz-window::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 4px; }
+
+    .quiz-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(214, 170, 78, 0.24);
+      padding-bottom: 12px;
+    }
+
+    .quiz-stage-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    .quiz-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 210px;
+    }
+
+    .quiz-progress-track {
+      flex: 1;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, var(--katara), var(--gold-bright), var(--aang));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .quiz-question-title {
+      text-align: center;
+      font-size: clamp(18px, 2.2vw, 24px);
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .player-pane {
+      background: rgba(27, 21, 17, 0.9);
+      border-radius: 14px;
+      padding: 16px;
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 310px;
+    }
+
+    .player-pane.left { border-top: 3px solid var(--katara); }
+    .player-pane.right { border-top: 3px solid var(--aang); }
+
+    .pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pane-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .player-pane.left .pane-title { color: var(--katara); }
+    .player-pane.right .pane-title { color: var(--aang); }
+
+    .pane-keys {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+    }
+
+    .opt-item {
+      background: rgba(40, 32, 25, 0.85);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 14px;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: background 0.14s, border-color 0.14s, transform 0.1s;
+    }
+
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.09);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .player-pane.left .opt-item.active {
+      background: rgba(73, 182, 255, 0.18);
+      border-color: var(--katara);
+      box-shadow: 0 0 0 1px var(--katara);
+      transform: translateX(3px);
+    }
+
+    .player-pane.left .opt-item.active .opt-letter {
+      background: var(--katara);
+      color: #091824;
+    }
+
+    .player-pane.right .opt-item.active {
+      background: rgba(242, 157, 56, 0.18);
+      border-color: var(--aang);
+      box-shadow: 0 0 0 1px var(--aang);
+      transform: translateX(3px);
+    }
+
+    .player-pane.right .opt-item.active .opt-letter {
+      background: var(--aang);
+      color: #211203;
+    }
+
+    /* Защита от подсматривания */
+    .locked-shield {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 1.5px dashed rgba(69, 209, 140, 0.5);
+      border-radius: 12px;
+      background: rgba(69, 209, 140, 0.08);
+      padding: 24px;
+      text-align: center;
+      animation: fadePop 0.22s ease;
+    }
+
+    .locked-check {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(69, 209, 140, 0.2);
+      border: 2px solid var(--success);
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .locked-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #8cf5be;
+    }
+
+    .locked-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Этап 2: Зодиак */
+    .zodiac-search {
+      width: 100%;
+      background: rgba(16, 13, 10, 0.9);
+      border: 1px solid var(--gold-dim);
+      border-radius: 9px;
+      padding: 8px 12px;
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .zodiac-search:focus {
+      border-color: var(--gold-bright);
+    }
+
+    .zodiac-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .zodiac-item {
+      background: rgba(40, 32, 25, 0.85);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      transition: border-color 0.14s, background 0.14s;
+      text-align: left;
+    }
+
+    .zodiac-icon {
+      font-size: 20px;
+      width: 28px;
+      text-align: center;
+    }
+
+    .zodiac-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .zodiac-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .zodiac-dates {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .player-pane.left .zodiac-item.active {
+      background: rgba(73, 182, 255, 0.2);
+      border-color: var(--katara);
+    }
+
+    .player-pane.right .zodiac-item.active {
+      background: rgba(242, 157, 56, 0.2);
+      border-color: var(--aang);
+    }
+
+    .pane-confirm-btn {
+      margin-top: auto;
+      width: 100%;
+      padding: 9px;
+      border-radius: 9px;
+      border: 1px solid var(--gold-dim);
+      background: rgba(214, 170, 78, 0.16);
+      color: var(--gold-bright);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .pane-confirm-btn:hover {
+      background: rgba(214, 170, 78, 0.28);
+    }
+
+    /* Экран загрузки ИИ */
+    .loading-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 54px 20px;
+      text-align: center;
+    }
+
+    .elements-spinner {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 4px solid rgba(214, 170, 78, 0.2);
+      border-top-color: var(--katara);
+      border-right-color: var(--aang);
+      border-bottom-color: var(--success);
+      border-left-color: var(--gold-bright);
+      animation: spin 1.1s linear infinite;
+    }
+
+    /* Этап 3: Финальные результаты */
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .archetype-block {
+      text-align: left;
+    }
+
+    .archetype-label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .archetype-name {
+      font-size: clamp(22px, 2.8vw, 30px);
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .source-badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid var(--gold-dim);
+      background: rgba(214, 170, 78, 0.14);
+      color: var(--gold-bright);
+    }
+
+    .source-badge.ai {
+      background: rgba(73, 182, 255, 0.16);
+      border-color: rgba(73, 182, 255, 0.5);
+      color: #9ed9ff;
+    }
+
+    .scores-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr;
+      gap: 12px;
+    }
+
+    .score-card {
+      background: rgba(28, 22, 17, 0.92);
+      border: 1px solid rgba(214, 170, 78, 0.28);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .score-card.total {
+      border-color: var(--gold-bright);
+      background: linear-gradient(135deg, rgba(52, 39, 24, 0.95), rgba(26, 20, 15, 0.95));
+      box-shadow: 0 0 24px rgba(214, 170, 78, 0.16);
+    }
+
+    .score-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .score-title {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .score-value {
+      font-size: 26px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+
+    .score-card.total .score-value {
+      color: var(--gold-bright);
+      font-size: 30px;
+    }
+
+    .meter-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .meter-fill.p1 { background: linear-gradient(90deg, #3299e6, #74d1ff); }
+    .meter-fill.p2 { background: linear-gradient(90deg, #d87a24, #ffbe5c); }
+    .meter-fill.total { background: linear-gradient(90deg, #49b6ff, #f3ce78, #f29d38); }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .analysis-box {
+      background: rgba(25, 20, 16, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: left;
+    }
+
+    .analysis-box h4 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gold-bright);
+      margin-bottom: 7px;
+    }
+
+    .analysis-box p {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #e6dac8;
+    }
+
+    .strengths-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .strength-pill {
+      background: rgba(69, 209, 140, 0.1);
+      border: 1px solid rgba(69, 209, 140, 0.32);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #c2f7da;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .advice-box {
+      background: rgba(214, 170, 78, 0.1);
+      border: 1px solid var(--gold-dim);
+      border-radius: 11px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: #f7ebd4;
+    }
+
+    .advice-box strong { color: var(--gold-bright); }
+
+    .run-stats-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(15, 12, 9, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .run-stats-bar strong { color: var(--text-main); }
+
+    .results-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .hidden-view { display: none !important; }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes fadePop {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @media (max-width: 820px) {
+      .diff-grid, .controls-strip, .split-grid, .scores-grid, .analysis-grid, .strengths-row {
+        grid-template-columns: 1fr;
+      }
+      .hud-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-root">
+    <div class="stage-wrapper">
+      <canvas id="gameCanvas" width="1600" height="900"></canvas>
+
+      <!-- HUD поверх игры -->
+      <div id="hudBar" class="hud-bar">
+        <div class="hud-group">
+          <div class="hud-pill">
+            <span id="hudDiffBadge" class="hud-badge normal">Нормальный</span>
+            <span class="hud-stat">Время: <strong id="hudTimer">00:00</strong></span>
+            <span class="hud-stat">Попытка: <strong id="hudAttempts">1</strong></span>
+          </div>
+        </div>
+        <div class="hud-hint">
+          <span class="aang-c">Аанг:</span> W A D + S &nbsp;|&nbsp;
+          <span class="katara-c">Катара:</span> ↑ ← → + ↓ &nbsp;|&nbsp;
+          Зеркала / Рычаги: S / ↓
+        </div>
+        <div class="hud-group">
+          <button id="hudSoundBtn" class="hud-btn" title="Вкл/выкл звук (M)">🔊 Звук (M)</button>
+          <button id="hudRestartBtn" class="hud-btn" title="Рестарт уровня (R)">↻ Рестарт (R)</button>
+          <button id="hudPauseBtn" class="hud-btn" title="Пауза (P / Esc)">⏸ Пауза (P)</button>
+        </div>
+      </div>
+
+      <!-- Главное меню -->
+      <div id="menuOverlay" class="stage-overlay">
+        <div class="temple-card">
+          <div class="menu-emblem">✦ Храм Четырёх Стихий ✦</div>
+          <h1 class="menu-title">Аанг и Катара: Путь Баланса</h1>
+          <p class="menu-subtitle">
+            Кооперативный пазл-платформер на одном экране: пройдите 4 яруса древнего храма, направьте лучи света
+            и откройте финальное испытание совместимости.
+          </p>
+
+          <div id="diffGrid" class="diff-grid">
+            <button type="button" class="diff-card" data-diff="easy">
+              <div class="diff-header">
+                <span class="diff-name">Лёгкий</span>
+                <span class="diff-tag">Комфорт</span>
+              </div>
+              <ul class="diff-specs">
+                <li>Таймер кнопок: <strong>8.5 сек</strong></li>
+                <li>Платформы: <strong>плавные</strong></li>
+                <li>Опасности: <strong>мягкий хитбокс (-20%)</strong></li>
+                <li>Подсказки: <strong>всегда видны</strong></li>
+                <li>Зеркала: <strong>шаг 15° · широкий приёмник</strong></li>
+              </ul>
+            </button>
+
+            <button type="button" class="diff-card selected" data-diff="normal">
+              <div class="diff-header">
+                <span class="diff-name">Нормальный</span>
+                <span class="diff-tag">Баланс</span>
+              </div>
+              <ul class="diff-specs">
+                <li>Таймер кнопок: <strong>5.5 сек</strong></li>
+                <li>Платформы: <strong>стандартные</strong></li>
+                <li>Опасности: <strong>стандартные</strong></li>
+                <li>Подсказки: <strong>при активации</strong></li>
+                <li>Зеркала: <strong>шаг 15° · стандартный приёмник</strong></li>
+              </ul>
+            </button>
+
+            <button type="button" class="diff-card" data-diff="hard">
+              <div class="diff-header">
+                <span class="diff-name">Сложный</span>
+                <span class="diff-tag">Мастер</span>
+              </div>
+              <ul class="diff-specs">
+                <li>Таймер кнопок: <strong>3.5 сек</strong></li>
+                <li>Платформы: <strong>быстрые</strong></li>
+                <li>Опасности: <strong>строгие (1:1)</strong></li>
+                <li>Подсказки: <strong>скрыты</strong></li>
+                <li>Зеркала: <strong>шаг 10° · узкий приёмник</strong></li>
+              </ul>
+            </button>
+          </div>
+
+          <div class="controls-strip">
+            <div class="ctrl-box aang">
+              <div>
+                <strong style="color: var(--aang);">Аанг</strong> (Огонь безопасен)
+              </div>
+              <div>
+                <span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">D</span> &nbsp;действ. <span class="kbd">S</span>
+              </div>
+            </div>
+            <div class="ctrl-box katara">
+              <div>
+                <strong style="color: var(--katara);">Катара</strong> (Вода безопасна)
+              </div>
+              <div>
+                <span class="kbd">↑</span> <span class="kbd">←</span> <span class="kbd">→</span> &nbsp;действ. <span class="kbd">↓</span>
+              </div>
+            </div>
+          </div>
+
+          <button id="startGameBtn" class="btn-primary">Начать испытание</button>
+
+          <div class="menu-footer-row">
+            <span>Чекпоинтов нет · Гибель перезапускает храм</span>
+            <span>·</span>
+            <button type="button" id="toggleApiDrawerBtn" class="link-btn">Настройки ИИ-анализа (опционально)</button>
+          </div>
+
+          <div id="apiDrawer" class="api-drawer">
+            <div>По умолчанию используется бесплатный ИИ-эндпоинт <strong>Pollinations.ai</strong> без ключа (с автопереключением на локальный движок офлайн). При желании укажите свой ключ Gemini или OpenRouter:</div>
+            <div class="api-row">
+              <select id="aiProviderSelect">
+                <option value="pollinations">Pollinations.ai (бесплатно, без ключа)</option>
+                <option value="gemini">Google Gemini API (свой ключ)</option>
+                <option value="openrouter">OpenRouter API (свой ключ)</option>
+              </select>
+              <input id="aiKeyInput" type="password" placeholder="API-ключ (только для Gemini / OpenRouter)">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Пауза -->
+      <div id="pauseOverlay" class="stage-overlay hidden">
+        <div class="temple-card pause-card">
+          <div class="menu-emblem">⏸ Пауза</div>
+          <h2 class="menu-title" style="font-size: 28px;">Храм на паузе</h2>
+          <p class="menu-subtitle" style="margin-bottom: 8px;">Переведите дыхание и найдите баланс стихий.</p>
+          <div class="pause-actions">
+            <button id="resumeBtn" class="btn-primary">Продолжить (P / Esc)</button>
+            <button id="pauseRestartBtn" class="btn-secondary">Начать уровень заново (R)</button>
+            <button id="pauseMenuBtn" class="btn-secondary">В главное меню</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Баннер победы -->
+      <div id="victoryBanner" class="victory-banner">
+        <h2>✦ Баланс Достигнут! ✦</h2>
+        <p>Врата Храма открыты — переходим к тесту совместимости...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Сплит-скрин тесты и ИИ-анализ -->
+  <div id="quizOverlay" class="quiz-modal-backdrop hidden">
+    <div class="quiz-window">
+      <div class="quiz-topbar">
+        <div id="quizStageLabel" class="quiz-stage-label">Этап 1 из 2 · Тест характеров</div>
+        <div id="quizProgressWrap" class="quiz-progress-wrap">
+          <span id="quizProgressText" style="font-size: 13px; color: var(--text-muted); font-weight: 600;">Вопрос 1 / 10</span>
+          <div class="quiz-progress-track">
+            <div id="quizProgressFill" class="quiz-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ЭТАП 1: 10 вопросов -->
+      <div id="quizStage1">
+        <h2 id="questionTitle" class="quiz-question-title">1. Идеальный выходной</h2>
+        <div class="split-grid" style="margin-top: 14px;">
+          <div class="player-pane left">
+            <div class="pane-header">
+              <div class="pane-title">💧 Игрок 1</div>
+              <div class="pane-keys"><span class="kbd">↑</span> <span class="kbd">↓</span> выбор · <span class="kbd">Space</span> подтвердить</div>
+            </div>
+            <div id="p1Options" class="options-list"></div>
+          </div>
+          <div class="player-pane right">
+            <div class="pane-header">
+              <div class="pane-title">🌪 Игрок 2</div>
+              <div class="pane-keys"><span class="kbd">W</span> <span class="kbd">S</span> выбор · <span class="kbd">Enter</span> подтвердить</div>
+            </div>
+            <div id="p2Options" class="options-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ЭТАП 2: Знаки зодиака -->
+      <div id="quizStage2" class="hidden-view">
+        <h2 class="quiz-question-title">Выберите ваши знаки зодиака</h2>
+        <div class="split-grid" style="margin-top: 14px;">
+          <div class="player-pane left">
+            <div class="pane-header">
+              <div class="pane-title">💧 Игрок 1 — Знак зодиака</div>
+              <div class="pane-keys"><span class="kbd">↑</span> <span class="kbd">↓</span> + <span class="kbd">Space</span></div>
+            </div>
+            <div id="p1ZodiacContent" style="display: flex; flex-direction: column; gap: 10px; flex: 1;">
+              <input id="p1ZodiacSearch" class="zodiac-search" type="text" placeholder="Поиск знака (например, Рыбы, Лев)..." autocomplete="off">
+              <div id="p1ZodiacGrid" class="zodiac-grid"></div>
+              <button type="button" id="p1ZodiacConfirmBtn" class="pane-confirm-btn">Подтвердить выбор (Space)</button>
+            </div>
+          </div>
+          <div class="player-pane right">
+            <div class="pane-header">
+              <div class="pane-title">🌪 Игрок 2 — Знак зодиака</div>
+              <div class="pane-keys"><span class="kbd">W</span> <span class="kbd">S</span> + <span class="kbd">Enter</span></div>
+            </div>
+            <div id="p2ZodiacContent" style="display: flex; flex-direction: column; gap: 10px; flex: 1;">
+              <input id="p2ZodiacSearch" class="zodiac-search" type="text" placeholder="Поиск знака (например, Весы, Овен)..." autocomplete="off">
+              <div id="p2ZodiacGrid" class="zodiac-grid"></div>
+              <button type="button" id="p2ZodiacConfirmBtn" class="pane-confirm-btn">Подтвердить выбор (Enter)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ЗАГРУЗКА ИИ -->
+      <div id="quizLoading" class="loading-screen hidden-view">
+        <div class="elements-spinner"></div>
+        <h3 style="font-size: 20px; color: var(--gold-bright);">ИИ анализирует ваши ответы и знаки зодиака...</h3>
+        <p style="font-size: 13.5px; color: var(--text-muted); max-width: 480px;">
+          Сверяем гармонию стихий, психологическую совместимость и вашу командную игру в храме.
+        </p>
+      </div>
+
+      <!-- ЭТАП 3: ФИНАЛЬНЫЕ РЕЗУЛЬТАТЫ -->
+      <div id="quizStage3" class="hidden-view" style="display: flex; flex-direction: column; gap: 14px;">
+        <div class="results-header">
+          <div class="archetype-block">
+            <div class="archetype-label">Архетип вашей пары</div>
+            <div id="resArchetype" class="archetype-name">Гармония Стихий</div>
+          </div>
+          <div id="resSourceBadge" class="source-badge">✨ Проанализировано ИИ</div>
+        </div>
+
+        <div class="scores-grid">
+          <div class="score-card">
+            <div class="score-row">
+              <span class="score-title">Тест №1 · Характеры</span>
+              <span id="resScore1" class="score-value">0%</span>
+            </div>
+            <div class="meter-track"><div id="resBar1" class="meter-fill p1"></div></div>
+          </div>
+          <div class="score-card">
+            <div class="score-row">
+              <span class="score-title">Тест №2 · Зодиак</span>
+              <span id="resScore2" class="score-value">0%</span>
+            </div>
+            <div class="meter-track"><div id="resBar2" class="meter-fill p2"></div></div>
+          </div>
+          <div class="score-card total">
+            <div class="score-row">
+              <span class="score-title" style="color: var(--gold-bright);">Общая совместимость</span>
+              <span id="resTotal" class="score-value">0%</span>
+            </div>
+            <div class="meter-track"><div id="resBarTotal" class="meter-fill total"></div></div>
+          </div>
+        </div>
+
+        <div class="analysis-grid">
+          <div class="analysis-box">
+            <h4>Разбор характеров и увлечений</h4>
+            <p id="resPersonalitySummary"></p>
+          </div>
+          <div class="analysis-box">
+            <h4 id="resZodiacHeading">Союз знаков зодиака</h4>
+            <p id="resZodiacSummary"></p>
+          </div>
+        </div>
+
+        <div id="resStrengths" class="strengths-row"></div>
+
+        <div class="advice-box">
+          <strong>Совет для вашей пары:</strong> <span id="resAdvice"></span>
+        </div>
+
+        <div id="resRunStats" class="run-stats-bar"></div>
+
+        <div class="results-actions">
+          <button id="downloadPngBtn" class="btn-primary">⬇ Скачать результат (PNG)</button>
+          <button id="retakeQuizBtn" class="btn-secondary">↻ Пройти тесты заново</button>
+          <button id="backToMenuBtn" class="btn-secondary">⌂ В главное меню (выбор сложности)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  'use strict';
+
+  /* =========================================================================
+     МОДУЛЬ 1: CONFIG — Настройки сложностей, физика, палитра, управление
+     ========================================================================= */
+  const CONFIG = {
+    WIDTH: 1600,
+    HEIGHT: 900,
+    FIXED_DT: 1 / 60,
+    MAX_FRAME_DT: 0.05,
+    VICTORY_DELAY: 0.8,
+
+    PHYSICS: {
+      GRAVITY: 1350,
+      JUMP_VEL: -520,
+      MOVE_SPEED: 245,
+      MAX_FALL_SPEED: 780,
+      COYOTE_TIME: 0.1,
+      JUMP_BUFFER: 0.1,
+      PLAYER_W: 28,
+      PLAYER_H: 44,
+      INTERACT_RADIUS: 68
+    },
+
+    DIFFICULTIES: {
+      easy: {
+        id: 'easy',
+        label: 'Лёгкий',
+        timedDuration: 8.5,
+        liftSpeed: 88,
+        hazardMargin: 0.20,
+        hintLines: 'always',
+        mirrorStep: 15,
+        receiverRadius: 26
+      },
+      normal: {
+        id: 'normal',
+        label: 'Нормальный',
+        timedDuration: 5.5,
+        liftSpeed: 128,
+        hazardMargin: 0.08,
+        hintLines: 'active',
+        mirrorStep: 15,
+        receiverRadius: 20
+      },
+      hard: {
+        id: 'hard',
+        label: 'Сложный',
+        timedDuration: 3.5,
+        liftSpeed: 185,
+        hazardMargin: 0.0,
+        hintLines: 'none',
+        mirrorStep: 10,
+        receiverRadius: 14
+      }
+    },
+
+    PALETTE: {
+      bgTop: '#241d18',
+      bgBottom: '#16110e',
+      brickLine: 'rgba(255, 232, 200, 0.045)',
+      stoneFill: '#564c43',
+      stoneTop: '#7c6e61',
+      stoneDark: '#362f29',
+      stoneStroke: '#29231e',
+      gold: '#e0b354',
+      goldBright: '#ffe38e',
+      fireMain: '#ff641a',
+      fireGlow: '#ffba3b',
+      waterMain: '#1ea7fd',
+      waterGlow: '#8ce2ff',
+      poisonMain: '#1dc98a',
+      poisonGlow: '#8affc1',
+      aangTunic: '#f29d38',
+      aangCloak: '#d95b26',
+      aangArrow: '#72dcff',
+      kataraParka: '#2b7fd4',
+      kataraTrim: '#ecf6ff',
+      kataraHair: '#4a2e1e'
+    }
+  };
+
+  /* =========================================================================
+     МОДУЛЬ 2: AUDIO — Мягкий процедурный синтезатор на Web Audio API
+     ========================================================================= */
+  const AUDIO = (() => {
+    let ctx = null;
+    let masterGain = null;
+    let muted = false;
+
+    function ensureContext() {
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        ctx = new AudioCtx();
+        masterGain = ctx.createGain();
+        masterGain.gain.value = muted ? 0 : 0.42;
+        masterGain.connect(ctx.destination);
+      }
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function setMuted(nextMuted) {
+      muted = !!nextMuted;
+      if (masterGain && ctx) {
+        masterGain.gain.setTargetAtTime(muted ? 0 : 0.42, ctx.currentTime, 0.02);
+      }
+      return muted;
+    }
+
+    function toggleMute() {
+      return setMuted(!muted);
+    }
+
+    function isMuted() {
+      return muted;
+    }
+
+    // Вспомогательная мягкая нота с фильтром нижних частот
+    function playTone(freqStart, freqEnd, duration, type = 'sine', volume = 0.25, delay = 0, cutoff = 1800) {
+      const c = ensureContext();
+      if (!c || muted) return;
+      const now = c.currentTime + delay;
+      const osc = c.createOscillator();
+      const filter = c.createBiquadFilter();
+      const gain = c.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, now);
+      if (freqEnd !== freqStart) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + duration);
+      }
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(cutoff, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + Math.min(0.025, duration * 0.25));
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGain);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    // Отфильтрованный шум для ветра и камня
+    function playFilteredNoise(duration, startFreq, endFreq, q = 2.0, volume = 0.22) {
+      const c = ensureContext();
+      if (!c || muted) return;
+      const now = c.currentTime;
+      const bufferSize = Math.max(1, Math.floor(c.sampleRate * duration));
+      const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const src = c.createBufferSource();
+      src.buffer = buffer;
+
+      const filter = c.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.Q.value = q;
+      filter.frequency.setValueAtTime(startFreq, now);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(80, endFreq), now + duration);
+
+      const gain = c.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGain);
+
+      src.start(now);
+      src.stop(now + duration + 0.02);
+    }
+
+    return {
+      unlock: ensureContext,
+      toggleMute,
+      isMuted,
+
+      // Прыжок Аанга: лёгкий воздушный порыв
+      jumpAang() {
+        playFilteredNoise(0.18, 420, 1180, 1.8, 0.24);
+        playTone(320, 480, 0.12, 'sine', 0.09, 0, 1400);
+      },
+
+      // Прыжок Катары: мягкий водный всплеск/капля
+      jumpKatara() {
+        playTone(330, 620, 0.13, 'sine', 0.18, 0, 1600);
+        playTone(540, 820, 0.09, 'sine', 0.11, 0.04, 2000);
+      },
+
+      // Нажимная плита / рычаг: глухой каменный щелчок
+      mechanism() {
+        playTone(150, 72, 0.11, 'triangle', 0.26, 0, 600);
+        playFilteredNoise(0.08, 300, 160, 1.2, 0.15);
+      },
+
+      // Поворот зеркала: мягкий звонкий щелчок
+      mirrorTurn() {
+        playTone(520, 620, 0.08, 'triangle', 0.14, 0, 1800);
+        playTone(780, 740, 0.07, 'sine', 0.08, 0.015, 2200);
+      },
+
+      // Тиканье временной кнопки
+      tick(urgent = false) {
+        const base = urgent ? 820 : 610;
+        playTone(base, base * 0.92, 0.055, 'triangle', urgent ? 0.16 : 0.11, 0, 1500);
+      },
+
+      // Попадание луча в приёмник: восточный пентатонический аккорд (D4, F#4, A4, B4)
+      beamActivate() {
+        const notes = [293.66, 369.99, 440.0, 493.88, 587.33];
+        notes.forEach((n, idx) => {
+          playTone(n, n, 0.42, 'sine', 0.11, idx * 0.045, 1900);
+        });
+      },
+
+      // Гибель персонажа
+      death(element) {
+        const start = element === 'water' ? 420 : element === 'fire' ? 310 : 260;
+        playTone(start, 88, 0.34, 'triangle', 0.24, 0, 900);
+        playFilteredNoise(0.26, 540, 140, 1.4, 0.18);
+      },
+
+      // Победа и открытие итогов: светлое пентатоническое арпеджио
+      victory() {
+        const notes = [293.66, 369.99, 440.0, 587.33, 659.25, 880.0];
+        notes.forEach((n, idx) => {
+          playTone(n, n, 0.48, 'sine', 0.14, idx * 0.075, 2400);
+          playTone(n * 0.5, n * 0.5, 0.5, 'triangle', 0.06, idx * 0.075, 1200);
+        });
+      },
+
+      // Навигация в тесте: тихий деревянный клик
+      uiMove() {
+        playTone(460, 390, 0.045, 'triangle', 0.12, 0, 1300);
+      },
+
+      // Подтверждение в тесте: мягкий колокольчик
+      uiConfirm() {
+        playTone(659.25, 659.25, 0.18, 'sine', 0.14, 0, 2200);
+        playTone(987.77, 987.77, 0.22, 'sine', 0.09, 0.03, 2400);
+      }
+    };
+  })();
+
+  /* =========================================================================
+     МОДУЛЬ 3: LEVEL_DATA — Математически проверенный 4-ярусный уровень
+     ========================================================================= */
+  const LEVEL_DATA = {
+    tierLabels: [
+      { text: 'ЯРУС I · ВХОД В ХРАМ', x: 64, y: 722 },
+      { text: 'ЯРУС II · ЗАЛ ВРЕМЕННЫХ ПЕЧАТЕЙ', x: 64, y: 514 },
+      { text: 'ЯРУС III · ГАЛЕРЕЯ ЗЕРКАЛ', x: 190, y: 282 },
+      { text: 'ЯРУС IV · ВЕРШИНА БАЛАНСА', x: 1185, y: 54 }
+    ],
+
+    spawns: {
+      aang: { x: 64, y: 832 },
+      katara: { x: 126, y: 832 }
+    },
+
+    // Статичные каменные стены, перекрытия и ступени
+    solids: [
+      // Внешние границы
+      { x: 0, y: 0, w: 24, h: 900 },
+      { x: 1576, y: 0, w: 24, h: 900 },
+      { x: 0, y: 0, w: 1600, h: 24 },
+
+      // --- ЯРУС 1 (пол y = 876) ---
+      { x: 24, y: 876, w: 1552, h: 24 },
+      // Средняя колонна в ядовитом рву Яруса 1
+      { x: 1025, y: 842, w: 44, h: 34 },
+      // Верхняя площадка над ядовитым рвом для Плиты P2
+      { x: 985, y: 782, w: 124, h: 16 },
+      // Верхняя перемычка над Воротами G1
+      { x: 1230, y: 692, w: 22, h: 74 },
+      // Правая лестница Ярус 1 -> Ярус 2
+      { x: 1320, y: 808, w: 110, h: 18 },
+      { x: 1466, y: 740, w: 110, h: 18 },
+
+      // --- ЯРУС 2 (пол y = 668, справа проём x=1444..1576) ---
+      { x: 24, y: 668, w: 1420, h: 24 },
+      // Камни-ступеньки в водной и огненной ямах Яруса 2
+      { x: 1162, y: 640, w: 36, h: 28 },
+      { x: 347, y: 640, w: 36, h: 28 },
+      // Перемычки над Воротами G2 и G3
+      { x: 1040, y: 484, w: 22, h: 74 },
+      { x: 252, y: 484, w: 22, h: 74 },
+      // Левая лестница Ярус 2 -> Ярус 3
+      { x: 125, y: 600, w: 95, h: 18 },
+      { x: 24, y: 532, w: 95, h: 18 },
+
+      // --- ЯРУС 3 (пол y = 460, слева проём x=24..158) ---
+      { x: 158, y: 460, w: 1418, h: 24 },
+      // Ступенька к верхним зеркалам M2 и M3 (вне траекторий лучей)
+      { x: 626, y: 400, w: 110, h: 16 },
+      // Площадки под зеркалами M2 и M3 (смещены так, чтобы не перекрывать лучи!)
+      { x: 498, y: 350, w: 88, h: 16 },
+      { x: 776, y: 350, w: 88, h: 16 },
+
+      // --- ЯРУС 4 (пол y = 228, шахты лифтов LIFT1 x=1404..1552 и LIFT2 x=1024..1168) ---
+      { x: 1552, y: 228, w: 24, h: 24 },
+      { x: 1168, y: 228, w: 236, h: 24 },
+      { x: 612, y: 228, w: 412, h: 24 },
+      // Алтарь для верхнего зеркала M5 (справа от траектории луча M5 -> R3)
+      { x: 742, y: 166, w: 96, h: 16 },
+      // Дно ядовитой пропасти под LIFT3
+      { x: 424, y: 240, w: 192, h: 12 },
+      // Терраса Святилища с финальными дверями (y = 164)
+      { x: 24, y: 164, w: 404, h: 88 },
+      // Перемычка над финальными воротами G4
+      { x: 342, y: 24, w: 22, h: 40 }
+    ],
+
+    // Стихийные зоны (fire — безопасен Аангу, water — безопасна Катаре, poison — смертельна обоим)
+    hazards: [
+      // Ярус 1
+      { x: 230, y: 866, w: 220, h: 12, type: 'fire' },
+      { x: 570, y: 866, w: 220, h: 12, type: 'water' },
+      { x: 940, y: 866, w: 210, h: 12, type: 'poison' },
+      // Ярус 2
+      { x: 1110, y: 658, w: 140, h: 12, type: 'water' },
+      { x: 610, y: 658, w: 210, h: 12, type: 'poison' },
+      { x: 305, y: 658, w: 120, h: 12, type: 'fire' },
+      // Ярус 3
+      { x: 295, y: 450, w: 100, h: 12, type: 'water' },
+      { x: 1230, y: 450, w: 100, h: 12, type: 'fire' },
+      // Ярус 4
+      { x: 428, y: 228, w: 184, h: 14, type: 'poison' }
+    ],
+
+    // Нажимные плиты (активны при удержании персонажем)
+    plates: [
+      { id: 'P1', x: 855, y: 876, w: 48, color: '#49b6ff', targets: ['B2'] },
+      { id: 'P2', x: 1047, y: 782, w: 48, color: '#e6b85c', targets: ['G1'] },
+      { id: 'P3', x: 975, y: 668, w: 44, color: '#58d6ff', targets: ['G2'] },
+      { id: 'P4', x: 555, y: 668, w: 44, color: '#54e39f', targets: ['B3'] },
+      { id: 'P5', x: 1265, y: 228, w: 48, color: '#ffe38e', targets: ['LIFT2'] },
+      { id: 'P6', x: 295, y: 164, w: 44, color: '#f3ce78', targets: ['G4'] }
+    ],
+
+    // Рычаги (переключение по S / ↓, фиксация состояния)
+    levers: [
+      { id: 'L1', x: 510, y: 876, color: '#f29d38', initial: false, targets: ['B1'] },
+      { id: 'L2', x: 1375, y: 808, color: '#e6b85c', initial: false, targets: ['G1'] },
+      { id: 'L3', x: 205, y: 668, color: '#ff9642', initial: false, targets: ['G3'] },
+      { id: 'L4', x: 250, y: 460, color: '#ffe38e', initial: false, targets: ['SRC1'] },
+      { id: 'L5', x: 975, y: 228, color: '#78e0ff', initial: false, targets: ['LIFT2'] }
+    ],
+
+    // Временные кнопки (длительность из CONFIG.DIFFICULTIES)
+    timedButtons: [
+      { id: 'TB1', x: 1310, y: 668, w: 44, color: '#58d6ff', targets: ['G2'] },
+      { id: 'TB2', x: 870, y: 668, w: 44, color: '#54e39f', targets: ['B3'] },
+      { id: 'TB3', x: 465, y: 668, w: 44, color: '#ff9642', targets: ['G3'] },
+      { id: 'TB4', x: 650, y: 228, w: 44, color: '#f3ce78', targets: ['G4'] }
+    ],
+
+    // Ворота (открываются подъёмом вверх)
+    gates: [
+      { id: 'G1', x: 1230, y: 766, w: 22, h: 110, color: '#e6b85c', condition: (s) => s.P2 || s.L2 },
+      { id: 'G2', x: 1040, y: 558, w: 22, h: 110, color: '#58d6ff', condition: (s) => s.TB1 || s.P3 },
+      { id: 'G3', x: 252, y: 558, w: 22, h: 110, color: '#ff9642', condition: (s) => s.TB3 || s.L3 },
+      { id: 'G4', x: 342, y: 64, w: 22, h: 100, color: '#f3ce78', condition: (s) => s.TB4 || s.P6 }
+    ],
+
+    // Выдвижные мосты (становятся твёрдыми при активации)
+    bridges: [
+      { id: 'B1', x: 240, y: 848, w: 200, h: 14, color: '#f29d38', condition: (s) => s.L1 },
+      { id: 'B2', x: 580, y: 848, w: 200, h: 14, color: '#49b6ff', condition: (s) => s.P1 },
+      { id: 'B3', x: 620, y: 640, w: 190, h: 14, color: '#54e39f', condition: (s) => s.TB2 || s.P4 }
+    ],
+
+    // Источники световых лучей
+    beamSources: [
+      { id: 'SRC1', x: 210, y: 395, angle: 0, condition: (s) => s.L4 },
+      { id: 'SRC2', x: 890, y: 110, angle: 180, condition: () => true }
+    ],
+
+    // Поворотные зеркала (все целевые углы кратны 30° — 100% точность для шагов 15° и 10°!)
+    // Ярус 3: M1(150°) -> M2(150°) -> M3(30°) -> M4(30° -> R1 | 0° -> R2)
+    // Ярус 4: SRC2(180°) -> M5(150°) -> R3
+    mirrors: [
+      { id: 'M1', x: 450, y: 395, initialAngle: 0, halfLen: 26 },
+      { id: 'M2', x: 510, y: 291, initialAngle: 90, halfLen: 26 },
+      { id: 'M3', x: 850, y: 291, initialAngle: 90, halfLen: 26 },
+      { id: 'M4', x: 910, y: 395, initialAngle: 90, halfLen: 26 },
+      { id: 'M5', x: 760, y: 110, initialAngle: 90, halfLen: 26 }
+    ],
+
+    // Кристаллы-приёмники лучей
+    receivers: [
+      { id: 'R1', x: 1160, y: 395, color: '#ffcf5c', targets: ['LIFT1'] },
+      { id: 'R2', x: 970, y: 291, color: '#78e0ff', targets: ['LIFT2'] },
+      { id: 'R3', x: 710, y: 197, color: '#ffe38e', targets: ['LIFT3'] }
+    ],
+
+    // Взлетающие платформы (плавно поднимаются и переносят персонажей)
+    lifts: [
+      { id: 'LIFT1', x: 1416, w: 124, h: 16, restY: 444, activeY: 228, color: '#ffcf5c', condition: (s) => s.R1 },
+      { id: 'LIFT2', x: 1036, w: 120, h: 16, restY: 444, activeY: 228, color: '#78e0ff', condition: (s) => (s.R2 && s.P5) || s.L5 },
+      { id: 'LIFT3', x: 464, w: 116, h: 16, restY: 212, activeY: 164, color: '#ffe38e', condition: (s) => s.R3 }
+    ],
+
+    // Финальные двери на Ярусе 4
+    doors: {
+      aang: { x: 100, y: 164, w: 50, h: 68, owner: 'aang' },
+      katara: { x: 200, y: 164, w: 50, h: 68, owner: 'katara' }
+    }
+  };
+
+  /* =========================================================================
+     МОДУЛЬ 4: TESTS_DATA — 10 вопросов, матрицы 4x4 и зодиак 12x12 (fallback)
+     ========================================================================= */
+  const TESTS_DATA = {
+    questions: [
+      {
+        title: '1. Идеальный выходной',
+        options: [
+          'Активное приключение / поездка',
+          'Уют дома, кино и спокойствие',
+          'Шумная встреча с друзьями',
+          'Творчество, игры или новое хобби'
+        ],
+        matrix: [
+          [94, 72, 86, 82],
+          [72, 95, 68, 88],
+          [86, 68, 92, 78],
+          [82, 88, 78, 94]
+        ]
+      },
+      {
+        title: '2. Реакция на внезапную проблему',
+        options: [
+          'Действую сразу, импровизирую',
+          'Анализирую и строю чёткий план',
+          'Обсуждаю и ищу поддержку близких',
+          'Беру паузу, чтобы остыть и подумать'
+        ],
+        matrix: [
+          [78, 94, 84, 76],
+          [94, 88, 86, 90],
+          [84, 86, 92, 82],
+          [76, 90, 82, 86]
+        ]
+      },
+      {
+        title: '3. Стиль общения и юмор',
+        options: [
+          'Сарказм и острые шутки',
+          'Тепло, забота и мягкий юмор',
+          'Глубокие разговоры о смысле и идеях',
+          'Лёгкость, мемы и постоянный позитив'
+        ],
+        matrix: [
+          [90, 70, 84, 86],
+          [70, 96, 88, 90],
+          [84, 88, 94, 78],
+          [86, 90, 78, 94]
+        ]
+      },
+      {
+        title: '4. Отношение к порядку и планам',
+        options: [
+          'Люблю систему и расписание',
+          'Живу спонтанно, по настроению',
+          'Порядок важен в главном, но не в мелочах',
+          'Главное — уют и комфорт, а не правила'
+        ],
+        matrix: [
+          [92, 66, 88, 76],
+          [66, 88, 82, 86],
+          [88, 82, 95, 88],
+          [76, 86, 88, 92]
+        ]
+      },
+      {
+        title: '5. Главный язык заботы',
+        options: [
+          'Конкретная помощь и дела',
+          'Тёплые слова и поддержка',
+          'Совместное время и внимание',
+          'Приятные сюрпризы и подарки'
+        ],
+        matrix: [
+          [92, 86, 88, 80],
+          [86, 94, 92, 84],
+          [88, 92, 96, 86],
+          [80, 84, 86, 90]
+        ]
+      },
+      {
+        title: '6. Комфортный темп жизни',
+        options: [
+          'Постоянный драйв и движение',
+          'Спокойный и размеренный ритм',
+          'Чередование бурной активности и полного релакса',
+          'Рывками, когда приходит вдохновение'
+        ],
+        matrix: [
+          [92, 64, 86, 82],
+          [64, 94, 84, 76],
+          [86, 84, 96, 86],
+          [82, 76, 86, 88]
+        ]
+      },
+      {
+        title: '7. Любимый вид досуга',
+        options: [
+          'Спорт, экстрим, соревнования',
+          'Кино, музыка, книги, искусство',
+          'Игры, технологии, головоломки',
+          'Прогулки, настолки, живое общение'
+        ],
+        matrix: [
+          [94, 72, 80, 84],
+          [72, 94, 84, 88],
+          [80, 84, 95, 86],
+          [84, 88, 86, 94]
+        ]
+      },
+      {
+        title: '8. Поведение в споре или конфликте',
+        options: [
+          'Обсудить всё сразу и начистоту',
+          'Сначала остыть, потом спокойно разобрать',
+          'Сгладить углы юмором и компромиссом',
+          'Сначала выслушать и понять чувства другого'
+        ],
+        matrix: [
+          [84, 76, 86, 92],
+          [76, 90, 84, 90],
+          [86, 84, 92, 90],
+          [92, 90, 90, 96]
+        ]
+      },
+      {
+        title: '9. Главная жизненная мотивация',
+        options: [
+          'Амбиции, рост и победы',
+          'Гармония, стабильность и покой',
+          'Свобода, эмоции и новые впечатления',
+          'Польза для близких и окружающих'
+        ],
+        matrix: [
+          [88, 76, 84, 86],
+          [76, 94, 74, 92],
+          [84, 74, 92, 80],
+          [86, 92, 80, 95]
+        ]
+      },
+      {
+        title: '10. Роль в команде',
+        options: [
+          'Лидер, ведущий вперёд',
+          'Стратег, продумывающий шаги',
+          'Надёжная опора и поддержка',
+          'Импровизатор, спасающий в критический момент'
+        ],
+        matrix: [
+          [70, 95, 92, 86],
+          [95, 84, 90, 92],
+          [92, 90, 88, 88],
+          [86, 92, 88, 82]
+        ]
+      }
+    ],
+
+    zodiacs: [
+      { id: 0, name: 'Овен', icon: '♈', dates: '21 мар – 19 апр', element: 'Огонь' },
+      { id: 1, name: 'Телец', icon: '♉', dates: '20 апр – 20 май', element: 'Земля' },
+      { id: 2, name: 'Близнецы', icon: '♊', dates: '21 май – 20 июн', element: 'Воздух' },
+      { id: 3, name: 'Рак', icon: '♋', dates: '21 июн – 22 июл', element: 'Вода' },
+      { id: 4, name: 'Лев', icon: '♌', dates: '23 июл – 22 авг', element: 'Огонь' },
+      { id: 5, name: 'Дева', icon: '♍', dates: '23 авг – 22 сен', element: 'Земля' },
+      { id: 6, name: 'Весы', icon: '♎', dates: '23 сен – 22 окт', element: 'Воздух' },
+      { id: 7, name: 'Скорпион', icon: '♏', dates: '23 окт – 21 ноя', element: 'Вода' },
+      { id: 8, name: 'Стрелец', icon: '♐', dates: '22 ноя – 21 дек', element: 'Огонь' },
+      { id: 9, name: 'Козерог', icon: '♑', dates: '22 дек – 19 янв', element: 'Земля' },
+      { id: 10, name: 'Водолей', icon: '♒', dates: '20 янв – 18 фев', element: 'Воздух' },
+      { id: 11, name: 'Рыбы', icon: '♓', dates: '19 фев – 20 мар', element: 'Вода' }
+    ],
+
+    // Полная симметричная астрологическая матрица 12x12 (тригоны, секстили, оппозиции, квадратуры)
+    zodiacMatrix: [
+      // Ов  Те  Бл  Ра  Ле  Де  Ве  Ск  Ст  Ко  Во  Ры
+      [82, 68, 88, 64, 95, 66, 86, 72, 94, 65, 89, 74], // Овен
+      [68, 86, 66, 91, 70, 95, 76, 88, 64, 96, 65, 90], // Телец
+      [88, 66, 84, 68, 89, 72, 96, 67, 86, 66, 95, 70], // Близнецы
+      [64, 91, 68, 86, 72, 89, 67, 96, 65, 87, 68, 95], // Рак
+      [95, 70, 89, 72, 82, 68, 91, 71, 96, 67, 85, 73], // Лев
+      [66, 95, 72, 89, 68, 85, 74, 90, 66, 96, 69, 86], // Дева
+      [86, 76, 96, 67, 91, 74, 84, 72, 90, 68, 95, 74], // Весы
+      [72, 88, 67, 96, 71, 90, 72, 84, 69, 91, 67, 95], // Скорпион
+      [94, 64, 86, 65, 96, 66, 90, 69, 85, 70, 92, 72], // Стрелец
+      [65, 96, 66, 87, 67, 96, 68, 91, 70, 86, 71, 89], // Козерог
+      [89, 65, 95, 68, 85, 69, 95, 67, 92, 71, 84, 75], // Водолей
+      [74, 90, 70, 95, 73, 86, 74, 95, 72, 89, 75, 86]  // Рыбы
+    ],
+
+    // Локальный резервный расчёт совместимости
+    computeFallback(p1Answers, p2Answers, z1Idx, z2Idx, runStats) {
+      let sum = 0;
+      let exactMatches = 0;
+      let complementMatches = 0;
+      for (let i = 0; i < this.questions.length; i++) {
+        const a1 = p1Answers[i] ?? 0;
+        const a2 = p2Answers[i] ?? 0;
+        const score = this.questions[i].matrix[a1][a2];
+        sum += score;
+        if (a1 === a2) exactMatches++;
+        else if (score >= 88) complementMatches++;
+      }
+
+      const personalityScore = Math.round(sum / this.questions.length);
+      const zodiacScore = this.zodiacMatrix[z1Idx][z2Idx];
+      const totalScore = Math.round((personalityScore + zodiacScore) / 2);
+
+      const z1 = this.zodiacs[z1Idx];
+      const z2 = this.zodiacs[z2Idx];
+
+      // Выбор архетипа
+      let archetype = 'Танец Четырёх Стихий';
+      if (totalScore >= 90) archetype = 'Идеальный Баланс Стихий';
+      else if (totalScore >= 84) archetype = 'Гармония Ветра и Воды';
+      else if (totalScore >= 76) archetype = 'Союз Мастеров Равновесия';
+      else if (totalScore >= 68) archetype = 'Искра Контрастов';
+      else archetype = 'Путь Взаимного Открытия';
+
+      // Разбор характеров с учётом реальных ответов и статистики игры
+      const role1 = this.questions[9].options[p1Answers[9]].toLowerCase();
+      const role2 = this.questions[9].options[p2Answers[9]].toLowerCase();
+      const timeStr = formatTime(runStats.timeSec);
+      const personalitySummary =
+        `У вас ${exactMatches} прямых совпадений и ${complementMatches} сильных взаимодополняющих сочетаний из 10 вопросов. ` +
+        `В команде вы сочетаете роли «${role1}» и «${role2}», что помогло вам покорить храм на сложности «${runStats.difficultyLabel}» за ${timeStr} (${runStats.attempts} поп.). ` +
+        (personalityScore >= 86
+          ? 'Ваши привычки, темп жизни и подход к конфликтам естественно поддерживают друг друга.'
+          : 'Ваши различия добавляют паре глубины: там, где один действует импульсом, другой удерживает равновесие.');
+
+      // Разбор знаков зодиака по стихиям
+      const sameElement = z1.element === z2.element;
+      const harmonicPair =
+        (z1.element === 'Огонь' && z2.element === 'Воздух') ||
+        (z1.element === 'Воздух' && z2.element === 'Огонь') ||
+        (z1.element === 'Вода' && z2.element === 'Земля') ||
+        (z1.element === 'Земля' && z2.element === 'Вода');
+
+      let zodiacSummary = `${z1.name} (${z1.element}) и ${z2.name} (${z2.element}) образуют `;
+      if (sameElement) {
+        zodiacSummary += `родственный союз стихии «${z1.element}»: вы интуитивно считываете настроение друг друга и быстро находите общий ритм.`;
+      } else if (harmonicPair) {
+        zodiacSummary += `классический гармоничный секстиль стихий (${z1.element} + ${z2.element}): один партнёр вдохновляет, а второй придаёт идеям форму и устойчивость.`;
+      } else {
+        zodiacSummary += `яркий союз контрастных стихий (${z1.element} и ${z2.element}): он даёт сильное притяжение и учит вас смотреть на мир шире привычных рамок.`;
+      }
+
+      const strengths = [];
+      if (exactMatches >= 4) strengths.push('Единый взгляд на досуг и быт');
+      else strengths.push('Сильное взаимодополнение характеров');
+
+      if (this.questions[7].matrix[p1Answers[7]][p2Answers[7]] >= 88) {
+        strengths.push('Экологичное решение споров');
+      } else {
+        strengths.push('Искренность и живость эмоций');
+      }
+
+      if (zodiacScore >= 84) {
+        strengths.push(`Природный резонанс: ${z1.element} + ${z2.element}`);
+      } else {
+        strengths.push('Умение работать в команде под давлением');
+      }
+
+      const advice = totalScore >= 85
+        ? 'Берегите ту лёгкость и доверие, которые помогли вам пройти зеркала храма — планируйте совместные приключения и не забывайте про тёплые мелочи.'
+        : 'Цените разность ваших стихий: проговаривайте ожидания вслух, чередуйте инициативу и давайте друг другу пространство для восстановления.';
+
+      return {
+        personalityScore,
+        zodiacScore,
+        totalScore,
+        archetype,
+        personalitySummary,
+        zodiacSummary,
+        strengths: strengths.slice(0, 3),
+        advice,
+        source: 'local'
+      };
+    }
+  };
+
+  /* =========================================================================
+     МОДУЛЬ 5: AI_ANALYZER — Запрос к бесплатному ИИ API + таймаут 10с + fallback
+     ========================================================================= */
+  const AI_ANALYZER = {
+    TIMEOUT_MS: 10000,
+
+    buildPrompt(p1Answers, p2Answers, z1Idx, z2Idx, runStats) {
+      const z1 = TESTS_DATA.zodiacs[z1Idx];
+      const z2 = TESTS_DATA.zodiacs[z2Idx];
+      const qaLines = TESTS_DATA.questions.map((q, i) => {
+        const a1 = q.options[p1Answers[i]];
+        const a2 = q.options[p2Answers[i]];
+        return `${q.title}: Игрок 1 = "${a1}" | Игрок 2 = "${a2}"`;
+      }).join('\n');
+
+      return {
+        system:
+          'Ты профессиональный психолог отношений и астролог. Проанализируй ответы двух игроков и их знаки зодиака. ' +
+          'Ответь СТРОГО валидным JSON без markdown-обёрток и лишнего текста. Язык: русский. Формат:\n' +
+          '{"personalityScore":84,"zodiacScore":78,"archetype":"Гармония Стихий","personalitySummary":"2-3 предложения...","zodiacSummary":"2-3 предложения...","strengths":["Сильная сторона 1","Сильная сторона 2","Сильная сторона 3"],"advice":"1-2 предложения..."}',
+        user:
+          `Статистика прохождения игры «Аанг и Катара: Путь Баланса»: сложность ${runStats.difficultyLabel}, время ${formatTime(runStats.timeSec)}, попыток: ${runStats.attempts}.\n` +
+          `Знаки зодиака: Игрок 1 — ${z1.name} (${z1.element}), Игрок 2 — ${z2.name} (${z2.element}).\n` +
+          `Ответы на 10 вопросов:\n${qaLines}\n\n` +
+          `Верни ТОЛЬКО строгий JSON с целыми числами personalityScore (45..99) и zodiacScore (45..99).`
+      };
+    },
+
+    parseAndValidate(rawText) {
+      if (!rawText || typeof rawText !== 'string') return null;
+      const start = rawText.indexOf('{');
+      const end = rawText.lastIndexOf('}');
+      if (start === -1 || end === -1 || end <= start) return null;
+
+      let parsed;
+      try {
+        parsed = JSON.parse(rawText.slice(start, end + 1));
+      } catch {
+        return null;
+      }
+
+      const s1 = Number(parsed.personalityScore);
+      const s2 = Number(parsed.zodiacScore);
+      if (!Number.isFinite(s1) || !Number.isFinite(s2)) return null;
+      if (typeof parsed.archetype !== 'string' || !parsed.archetype.trim()) return null;
+      if (typeof parsed.personalitySummary !== 'string' || !parsed.personalitySummary.trim()) return null;
+      if (typeof parsed.zodiacSummary !== 'string' || !parsed.zodiacSummary.trim()) return null;
+      if (!Array.isArray(parsed.strengths) || parsed.strengths.length < 3) return null;
+      if (typeof parsed.advice !== 'string' || !parsed.advice.trim()) return null;
+
+      const personalityScore = Math.max(0, Math.min(100, Math.round(s1)));
+      const zodiacScore = Math.max(0, Math.min(100, Math.round(s2)));
+      // Обязательная формула итогового процента из ТЗ
+      const totalScore = Math.round((personalityScore + zodiacScore) / 2);
+
+      return {
+        personalityScore,
+        zodiacScore,
+        totalScore,
+        archetype: parsed.archetype.trim().slice(0, 60),
+        personalitySummary: parsed.personalitySummary.trim(),
+        zodiacSummary: parsed.zodiacSummary.trim(),
+        strengths: parsed.strengths.slice(0, 3).map(item => String(item).trim()),
+        advice: parsed.advice.trim(),
+        source: 'ai'
+      };
+    },
+
+    async analyze(p1Answers, p2Answers, z1Idx, z2Idx, runStats, options = {}) {
+      const prompt = this.buildPrompt(p1Answers, p2Answers, z1Idx, z2Idx, runStats);
+      const provider = options.provider || 'pollinations';
+      const apiKey = (options.apiKey || '').trim();
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), this.TIMEOUT_MS);
+
+      try {
+        let rawText = '';
+
+        if (provider === 'gemini' && apiKey) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `${prompt.system}\n\n${prompt.user}` }] }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.7 }
+            })
+          });
+          if (!res.ok) throw new Error('Gemini HTTP ' + res.status);
+          const json = await res.json();
+          rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        } else if (provider === 'openrouter' && apiKey) {
+          const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${apiKey}`
+            },
+            signal: controller.signal,
+            body: JSON.stringify({
+              model: 'mistralai/mistral-7b-instruct:free',
+              messages: [
+                { role: 'system', content: prompt.system },
+                { role: 'user', content: prompt.user }
+              ]
+            })
+          });
+          if (!res.ok) throw new Error('OpenRouter HTTP ' + res.status);
+          const json = await res.json();
+          rawText = json?.choices?.[0]?.message?.content || '';
+        } else {
+          // Основной бесплатный эндпоинт Pollinations.ai (без ключа)
+          const res = await fetch('https://text.pollinations.ai/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              messages: [
+                { role: 'system', content: prompt.system },
+                { role: 'user', content: prompt.user }
+              ],
+              model: 'openai',
+              jsonMode: true,
+              seed: Math.floor(Math.random() * 100000)
+            })
+          });
+          if (!res.ok) throw new Error('Pollinations HTTP ' + res.status);
+          rawText = await res.text();
+        }
+
+        clearTimeout(timer);
+        const validated = this.parseAndValidate(rawText);
+        if (validated) return validated;
+        throw new Error('Invalid AI JSON payload');
+      } catch {
+        clearTimeout(timer);
+        // Бесшовный офлайн-расчёт при ошибке сети / CORS / таймаута
+        return TESTS_DATA.computeFallback(p1Answers, p2Answers, z1Idx, z2Idx, runStats);
+      }
+    }
+  };
+
+  /* =========================================================================
+     ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+     ========================================================================= */
+  function formatTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  function rectsOverlap(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  /* =========================================================================
+     МОДУЛЬ 6: GAME_ENGINE — Цикл, физика, механизмы, raycasting, рендер 2D
+     ========================================================================= */
+  const GAME_ENGINE = (() => {
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const keysDown = new Set();
+    let mode = 'menu'; // 'menu' | 'playing' | 'paused' | 'victory_wait' | 'quiz'
+    let difficulty = CONFIG.DIFFICULTIES.normal;
+
+    let elapsedRunTime = 0;
+    let attempts = 1;
+    let worldTime = 0;
+    let victoryTimer = 0;
+    let deathFlash = 0;
+    let deathCooldown = 0;
+
+    let players = {};
+    let state = {};
+    let particles = [];
+    let beams = [];
+    let rafId = null;
+    let lastTs = 0;
+    let accumulator = 0;
+
+    // Кэшированный статический фон каменной кладки для стабильных 60 FPS
+    let bgCanvas = null;
+
+    function buildStaticBackdrop() {
+      bgCanvas = document.createElement('canvas');
+      bgCanvas.width = CONFIG.WIDTH;
+      bgCanvas.height = CONFIG.HEIGHT;
+      const bctx = bgCanvas.getContext('2d');
+
+      const grad = bctx.createLinearGradient(0, 0, 0, CONFIG.HEIGHT);
+      grad.addColorStop(0, CONFIG.PALETTE.bgTop);
+      grad.addColorStop(1, CONFIG.PALETTE.bgBottom);
+      bctx.fillStyle = grad;
+      bctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
+
+      // Спокойная каменная кладка
+      bctx.strokeStyle = CONFIG.PALETTE.brickLine;
+      bctx.lineWidth = 1;
+      const bw = 64;
+      const bh = 32;
+      for (let row = 0; row * bh < CONFIG.HEIGHT; row++) {
+        const y = row * bh;
+        bctx.beginPath();
+        bctx.moveTo(0, y);
+        bctx.lineTo(CONFIG.WIDTH, y);
+        bctx.stroke();
+        const offset = (row % 2) * (bw / 2);
+        for (let col = -1; col * bw < CONFIG.WIDTH + bw; col++) {
+          const x = col * bw + offset;
+          bctx.beginPath();
+          bctx.moveTo(x, y);
+          bctx.lineTo(x, y + bh);
+          bctx.stroke();
+        }
+      }
+
+      // Декоративные арки древнего храма на заднем плане (низкий контраст)
+      bctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+      const archPositions = [
+        { x: 140, y: 740 }, { x: 640, y: 740 }, { x: 1120, y: 740 },
+        { x: 340, y: 530 }, { x: 860, y: 530 }, { x: 1300, y: 530 },
+        { x: 360, y: 318 }, { x: 740, y: 318 }, { x: 1180, y: 318 },
+        { x: 160, y: 74 }, { x: 760, y: 92 }, { x: 1260, y: 92 }
+      ];
+      archPositions.forEach(a => {
+        bctx.beginPath();
+        bctx.arc(a.x, a.y + 38, 42, Math.PI, 0);
+        bctx.lineTo(a.x + 42, a.y + 125);
+        bctx.lineTo(a.x - 42, a.y + 125);
+        bctx.closePath();
+        bctx.fill();
+      });
+
+      // Подписи ярусов
+      bctx.font = '700 13px "Segoe UI", sans-serif';
+      bctx.fillStyle = 'rgba(224, 179, 84, 0.32)';
+      LEVEL_DATA.tierLabels.forEach(lbl => {
+        bctx.fillText(lbl.text, lbl.x, lbl.y);
+      });
+    }
+
+    function createPlayer(kind, spawn) {
+      return {
+        kind,
+        x: spawn.x,
+        y: spawn.y,
+        w: CONFIG.PHYSICS.PLAYER_W,
+        h: CONFIG.PHYSICS.PLAYER_H,
+        vx: 0,
+        vy: 0,
+        facing: 1,
+        grounded: false,
+        coyoteTimer: 0,
+        jumpBuffer: 0,
+        animPhase: 0,
+        standingLift: null,
+        atDoor: false,
+        alive: true
+      };
+    }
+
+    function resetLevel(incrementAttempt = false) {
+      if (incrementAttempt) attempts++;
+      victoryTimer = 0;
+      deathCooldown = 0;
+      particles = [];
+
+      players = {
+        aang: createPlayer('aang', LEVEL_DATA.spawns.aang),
+        katara: createPlayer('katara', LEVEL_DATA.spawns.katara)
+      };
+
+      state = {
+        plates: {},
+        levers: {},
+        timed: {},
+        timedTickAccum: {},
+        mirrors: {},
+        receivers: {},
+        prevReceivers: {},
+        gates: {},
+        bridges: {},
+        lifts: {}
+      };
+
+      LEVEL_DATA.plates.forEach(p => { state.plates[p.id] = false; });
+      LEVEL_DATA.levers.forEach(l => { state.levers[l.id] = !!l.initial; });
+      LEVEL_DATA.timedButtons.forEach(tb => {
+        state.timed[tb.id] = 0;
+        state.timedTickAccum[tb.id] = 0;
+      });
+      LEVEL_DATA.mirrors.forEach(m => { state.mirrors[m.id] = m.initialAngle; });
+      LEVEL_DATA.receivers.forEach(r => {
+        state.receivers[r.id] = false;
+        state.prevReceivers[r.id] = false;
+      });
+      LEVEL_DATA.gates.forEach(g => { state.gates[g.id] = 0; }); // 0 = закрыто, 1 = открыто
+      LEVEL_DATA.bridges.forEach(b => { state.bridges[b.id] = false; });
+      LEVEL_DATA.lifts.forEach(lf => {
+        state.lifts[lf.id] = { y: lf.restY, prevY: lf.restY, active: false };
+      });
+
+      computeBeams();
+      updateHud();
+    }
+
+    function getSignalMap() {
+      const s = {};
+      LEVEL_DATA.plates.forEach(p => { s[p.id] = !!state.plates[p.id]; });
+      LEVEL_DATA.levers.forEach(l => { s[l.id] = !!state.levers[l.id]; });
+      LEVEL_DATA.timedButtons.forEach(tb => { s[tb.id] = state.timed[tb.id] > 0; });
+      LEVEL_DATA.receivers.forEach(r => { s[r.id] = !!state.receivers[r.id]; });
+      return s;
+    }
+
+    function getActiveSolidRects() {
+      const list = LEVEL_DATA.solids.slice();
+
+      // Ворота, пока не полностью открыты (сдвигаются вверх)
+      LEVEL_DATA.gates.forEach(g => {
+        const openRatio = state.gates[g.id];
+        if (openRatio < 0.96) {
+          const curH = g.h * (1 - openRatio);
+          list.push({ x: g.x, y: g.y, w: g.w, h: curH, isGate: true, id: g.id });
+        }
+      });
+
+      // Активные мосты
+      LEVEL_DATA.bridges.forEach(b => {
+        if (state.bridges[b.id]) {
+          list.push({ x: b.x, y: b.y, w: b.w, h: b.h, isBridge: true, id: b.id });
+        }
+      });
+
+      // Взлетающие платформы
+      LEVEL_DATA.lifts.forEach(lf => {
+        const cur = state.lifts[lf.id];
+        list.push({ x: lf.x, y: cur.y, w: lf.w, h: lf.h, isLift: true, id: lf.id });
+      });
+
+      return list;
+    }
+
+    // Ray-AABB пересечение (Slab method)
+    function rayIntersectRect(ox, oy, dx, dy, rect) {
+      let tmin = -Infinity;
+      let tmax = Infinity;
+
+      if (Math.abs(dx) > 1e-8) {
+        const tx1 = (rect.x - ox) / dx;
+        const tx2 = (rect.x + rect.w - ox) / dx;
+        tmin = Math.max(tmin, Math.min(tx1, tx2));
+        tmax = Math.min(tmax, Math.max(tx1, tx2));
+      } else if (ox < rect.x || ox > rect.x + rect.w) {
+        return null;
+      }
+
+      if (Math.abs(dy) > 1e-8) {
+        const ty1 = (rect.y - oy) / dy;
+        const ty2 = (rect.y + rect.h - oy) / dy;
+        tmin = Math.max(tmin, Math.min(ty1, ty2));
+        tmax = Math.min(tmax, Math.max(ty1, ty2));
+      } else if (oy < rect.y || oy > rect.y + rect.h) {
+        return null;
+      }
+
+      if (tmax >= Math.max(0, tmin) && tmin > 0.5) {
+        return tmin;
+      }
+      return null;
+    }
+
+    // Ray-Segment пересечение (для поворотных зеркал)
+    function rayIntersectSegment(ox, oy, dx, dy, x1, y1, x2, y2) {
+      const sx = x2 - x1;
+      const sy = y2 - y1;
+      const denom = dx * sy - dy * sx;
+      if (Math.abs(denom) < 1e-7) return null;
+
+      const qpx = x1 - ox;
+      const qpy = y1 - oy;
+      const t = (qpx * sy - qpy * sx) / denom;
+      const u = (qpx * dy - qpy * dx) / denom;
+      if (t > 1.0 && u >= 0 && u <= 1) {
+        return t;
+      }
+      return null;
+    }
+
+    // Ray-Circle пересечение (для кристаллов-приёмников)
+    function rayIntersectCircle(ox, oy, dx, dy, cx, cy, r) {
+      const fx = ox - cx;
+      const fy = oy - cy;
+      const b = 2 * (fx * dx + fy * dy);
+      const c = fx * fx + fy * fy - r * r;
+      const disc = b * b - 4 * c;
+      if (disc < 0) return null;
+      const sq = Math.sqrt(disc);
+      const t1 = (-b - sq) * 0.5;
+      if (t1 > 0.5) return t1;
+      const t2 = (-b + sq) * 0.5;
+      if (t2 > 0.5) return t2;
+      return null;
+    }
+
+    // Расчёт траекторий всех световых лучей с отражением от зеркал
+    function computeBeams() {
+      const sig = getSignalMap();
+      const solids = getActiveSolidRects();
+      const hitReceivers = {};
+      LEVEL_DATA.receivers.forEach(r => { hitReceivers[r.id] = false; });
+
+      beams = [];
+
+      LEVEL_DATA.beamSources.forEach(src => {
+        if (!src.condition(sig)) return;
+
+        let ox = src.x;
+        let oy = src.y;
+        const rad = (src.angle * Math.PI) / 180;
+        let dx = Math.cos(rad);
+        let dy = Math.sin(rad);
+
+        const points = [{ x: ox, y: oy }];
+
+        for (let bounce = 0; bounce < 10; bounce++) {
+          let bestT = 2200;
+          let hitKind = 'none';
+          let hitObj = null;
+
+          // 1. Проверка столкновения со стенами / воротами / лифтами
+          for (let i = 0; i < solids.length; i++) {
+            const t = rayIntersectRect(ox, oy, dx, dy, solids[i]);
+            if (t !== null && t < bestT) {
+              bestT = t;
+              hitKind = 'solid';
+              hitObj = solids[i];
+            }
+          }
+
+          // 2. Проверка кристаллов-приёмников
+          for (let i = 0; i < LEVEL_DATA.receivers.length; i++) {
+            const r = LEVEL_DATA.receivers[i];
+            const t = rayIntersectCircle(ox, oy, dx, dy, r.x, r.y, difficulty.receiverRadius);
+            if (t !== null && t < bestT) {
+              bestT = t;
+              hitKind = 'receiver';
+              hitObj = r;
+            }
+          }
+
+          // 3. Проверка поворотных зеркал
+          for (let i = 0; i < LEVEL_DATA.mirrors.length; i++) {
+            const m = LEVEL_DATA.mirrors[i];
+            const mRad = (state.mirrors[m.id] * Math.PI) / 180;
+            const tx = Math.cos(mRad) * m.halfLen;
+            const ty = Math.sin(mRad) * m.halfLen;
+            // Игнорируем почти касательные лучи, чтобы луч проходил мимо параллельного зеркала
+            const nx = -Math.sin(mRad);
+            const ny = Math.cos(mRad);
+            const dotN = dx * nx + dy * ny;
+            if (Math.abs(dotN) < 0.06) continue;
+
+            const t = rayIntersectSegment(ox, oy, dx, dy, m.x - tx, m.y - ty, m.x + tx, m.y + ty);
+            if (t !== null && t < bestT) {
+              bestT = t;
+              hitKind = 'mirror';
+              hitObj = { mirror: m, nx, ny, dotN };
+            }
+          }
+
+          const hx = ox + dx * bestT;
+          const hy = oy + dy * bestT;
+          points.push({ x: hx, y: hy, kind: hitKind });
+
+          if (hitKind === 'receiver') {
+            hitReceivers[hitObj.id] = true;
+            break;
+          } else if (hitKind === 'mirror') {
+            const { nx, ny, dotN } = hitObj;
+            // Отражение вектора d' = d - 2*(d·n)*n
+            dx = dx - 2 * dotN * nx;
+            dy = dy - 2 * dotN * ny;
+            const len = Math.hypot(dx, dy) || 1;
+            dx /= len;
+            dy /= len;
+            ox = hx;
+            oy = hy;
+          } else {
+            break;
+          }
+        }
+
+        beams.push({ srcId: src.id, points });
+      });
+
+      // Обновляем состояние приёмников и проигрываем аккорд при активации
+      LEVEL_DATA.receivers.forEach(r => {
+        const wasLit = state.prevReceivers[r.id];
+        const isLit = !!hitReceivers[r.id];
+        state.receivers[r.id] = isLit;
+        if (isLit && !wasLit && mode === 'playing') {
+          AUDIO.beamActivate();
+          spawnParticles(r.x, r.y, r.color, 14, 95);
+        }
+        state.prevReceivers[r.id] = isLit;
+      });
+    }
+
+    function spawnParticles(x, y, color, count = 8, speed = 80, upBias = 0) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = speed * (0.35 + Math.random() * 0.75);
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - upBias,
+          life: 0.35 + Math.random() * 0.35,
+          maxLife: 0.7,
+          r: 2.2 + Math.random() * 3.2,
+          color
+        });
+      }
+    }
+
+    // Взаимодействие персонажа (клавиши S для Аанга, ↓ для Катары)
+    function triggerInteract(playerKind) {
+      if (mode !== 'playing' || deathCooldown > 0) return;
+      const p = players[playerKind];
+      if (!p || !p.alive) return;
+
+      const pcx = p.x + p.w * 0.5;
+      const pcy = p.y + p.h * 0.5;
+
+      // 1. Ближайший рычаг
+      let bestDist = CONFIG.PHYSICS.INTERACT_RADIUS;
+      let chosen = null;
+
+      LEVEL_DATA.levers.forEach(lv => {
+        const d = Math.hypot(pcx - lv.x, pcy - (lv.y - 18));
+        if (d < bestDist) {
+          bestDist = d;
+          chosen = { kind: 'lever', obj: lv };
+        }
+      });
+
+      // 2. Ближайшее поворотное зеркало
+      LEVEL_DATA.mirrors.forEach(m => {
+        const d = Math.hypot(pcx - m.x, pcy - m.y);
+        if (d < bestDist) {
+          bestDist = d;
+          chosen = { kind: 'mirror', obj: m };
+        }
+      });
+
+      if (!chosen) return;
+
+      if (chosen.kind === 'lever') {
+        state.levers[chosen.obj.id] = !state.levers[chosen.obj.id];
+        AUDIO.mechanism();
+        spawnParticles(chosen.obj.x, chosen.obj.y - 20, chosen.obj.color, 8, 70);
+      } else if (chosen.kind === 'mirror') {
+        const cur = state.mirrors[chosen.obj.id];
+        state.mirrors[chosen.obj.id] = (cur + difficulty.mirrorStep) % 180;
+        AUDIO.mirrorTurn();
+        spawnParticles(chosen.obj.x, chosen.obj.y, '#ffe38e', 6, 55);
+      }
+      computeBeams();
+    }
+
+    function updatePlayer(p, dt, controls) {
+      if (!p.alive) return;
+
+      const moveLeft = keysDown.has(controls.left);
+      const moveRight = keysDown.has(controls.right);
+      const dir = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+
+      p.vx = dir * CONFIG.PHYSICS.MOVE_SPEED;
+      if (dir !== 0) {
+        p.facing = dir;
+        if (p.grounded) p.animPhase += dt * 11;
+      } else {
+        p.animPhase *= 0.85;
+      }
+
+      // Coyote time & Jump buffer
+      if (p.grounded) {
+        p.coyoteTimer = CONFIG.PHYSICS.COYOTE_TIME;
+      } else {
+        p.coyoteTimer = Math.max(0, p.coyoteTimer - dt);
+      }
+      p.jumpBuffer = Math.max(0, p.jumpBuffer - dt);
+
+      if (p.jumpBuffer > 0 && p.coyoteTimer > 0) {
+        p.vy = CONFIG.PHYSICS.JUMP_VEL;
+        p.grounded = false;
+        p.standingLift = null;
+        p.coyoteTimer = 0;
+        p.jumpBuffer = 0;
+        if (p.kind === 'aang') {
+          AUDIO.jumpAang();
+          spawnParticles(p.x + p.w * 0.5, p.y + p.h, '#c4f2ff', 7, 75, 10);
+        } else {
+          AUDIO.jumpKatara();
+          spawnParticles(p.x + p.w * 0.5, p.y + p.h, '#62ccff', 7, 75, 15);
+        }
+      }
+
+      // Гравитация
+      p.vy = Math.min(CONFIG.PHYSICS.MAX_FALL_SPEED, p.vy + CONFIG.PHYSICS.GRAVITY * dt);
+
+      const solids = getActiveSolidRects();
+
+      // Горизонтальное движение и AABB коллизия
+      p.x += p.vx * dt;
+      for (let i = 0; i < solids.length; i++) {
+        const s = solids[i];
+        if (rectsOverlap(p, s)) {
+          if (p.vx > 0) {
+            p.x = s.x - p.w;
+          } else if (p.vx < 0) {
+            p.x = s.x + s.w;
+          } else {
+            // Мягкое выталкивание, если ворота закрылись на игроке
+            const pushLeft = (p.x + p.w) - s.x;
+            const pushRight = (s.x + s.w) - p.x;
+            if (pushLeft < pushRight) p.x = s.x - p.w;
+            else p.x = s.x + s.w;
+          }
+        }
+      }
+
+      // Вертикальное движение и AABB коллизия
+      const prevBottom = p.y + p.h;
+      const prevTop = p.y;
+      p.y += p.vy * dt;
+      p.grounded = false;
+      p.standingLift = null;
+
+      for (let i = 0; i < solids.length; i++) {
+        const s = solids[i];
+        if (rectsOverlap(p, s)) {
+          if (p.vy >= 0 && prevBottom <= s.y + 12) {
+            p.y = s.y - p.h;
+            p.vy = 0;
+            p.grounded = true;
+            if (s.isLift) p.standingLift = s.id;
+          } else if (p.vy < 0 && prevTop >= s.y + s.h - 12) {
+            p.y = s.y + s.h;
+            p.vy = 0;
+          } else if (p.vy >= 0) {
+            p.y = s.y - p.h;
+            p.vy = 0;
+            p.grounded = true;
+            if (s.isLift) p.standingLift = s.id;
+          }
+        }
+      }
+    }
+
+    function updateMechanisms(dt) {
+      const playerList = [players.aang, players.katara];
+
+      // 1. Нажимные плиты
+      LEVEL_DATA.plates.forEach(pl => {
+        const zone = { x: pl.x - pl.w * 0.5, y: pl.y - 12, w: pl.w, h: 14 };
+        const wasActive = state.plates[pl.id];
+        const isActive = playerList.some(p => p.alive && rectsOverlap(p, zone));
+        state.plates[pl.id] = isActive;
+        if (isActive && !wasActive) AUDIO.mechanism();
+      });
+
+      // 2. Временные кнопки
+      LEVEL_DATA.timedButtons.forEach(tb => {
+        const zone = { x: tb.x - tb.w * 0.5, y: tb.y - 14, w: tb.w, h: 16 };
+        const stepped = playerList.some(p => p.alive && rectsOverlap(p, zone));
+        if (stepped) {
+          if (state.timed[tb.id] <= 0.15) AUDIO.mechanism();
+          state.timed[tb.id] = difficulty.timedDuration;
+          state.timedTickAccum[tb.id] = 0;
+        } else if (state.timed[tb.id] > 0) {
+          state.timed[tb.id] = Math.max(0, state.timed[tb.id] - dt);
+          const rem = state.timed[tb.id];
+          if (rem > 0) {
+            const urgent = rem <= 2.0;
+            const interval = urgent ? 0.25 : 0.65;
+            state.timedTickAccum[tb.id] += dt;
+            if (state.timedTickAccum[tb.id] >= interval) {
+              state.timedTickAccum[tb.id] = 0;
+              AUDIO.tick(urgent);
+            }
+          }
+        }
+      });
+
+      // 3. Пересчёт лучей до обновления ворот и лифтов
+      computeBeams();
+      const sig = getSignalMap();
+
+      // 4. Ворота (плавное открытие/закрытие)
+      LEVEL_DATA.gates.forEach(g => {
+        const target = g.condition(sig) ? 1 : 0;
+        const cur = state.gates[g.id];
+        const speed = 3.6;
+        if (cur < target) state.gates[g.id] = Math.min(target, cur + speed * dt);
+        else if (cur > target) state.gates[g.id] = Math.max(target, cur - speed * dt);
+      });
+
+      // 5. Мосты
+      LEVEL_DATA.bridges.forEach(b => {
+        state.bridges[b.id] = !!b.condition(sig);
+      });
+
+      // 6. Взлетающие платформы + перенос стоящих персонажей
+      LEVEL_DATA.lifts.forEach(lf => {
+        const cur = state.lifts[lf.id];
+        cur.prevY = cur.y;
+        cur.active = !!lf.condition(sig);
+        const targetY = cur.active ? lf.activeY : lf.restY;
+        const step = difficulty.liftSpeed * dt;
+        if (cur.y > targetY) cur.y = Math.max(targetY, cur.y - step);
+        else if (cur.y < targetY) cur.y = Math.min(targetY, cur.y + step);
+
+        const dy = cur.y - cur.prevY;
+        if (Math.abs(dy) > 1e-5) {
+          playerList.forEach(p => {
+            if (p.alive && p.standingLift === lf.id) {
+              p.y += dy;
+            }
+          });
+        }
+      });
+    }
+
+    function checkHazardsAndDoors(dt) {
+      const margin = difficulty.hazardMargin;
+
+      for (const p of [players.aang, players.katara]) {
+        if (!p.alive) continue;
+
+        for (let i = 0; i < LEVEL_DATA.hazards.length; i++) {
+          const hz = LEVEL_DATA.hazards[i];
+          const safe = (hz.type === 'fire' && p.kind === 'aang') || (hz.type === 'water' && p.kind === 'katara');
+          if (safe) continue;
+
+          // Запас на ошибку согласно сложности
+          const insetX = Math.min(18, hz.w * margin * 0.5);
+          const insetY = hz.h * margin;
+          const hitbox = {
+            x: hz.x + insetX,
+            y: hz.y + insetY,
+            w: Math.max(4, hz.w - insetX * 2),
+            h: Math.max(4, hz.h - insetY)
+          };
+
+          if (rectsOverlap(p, hitbox)) {
+            p.alive = false;
+            deathFlash = 0.35;
+            deathCooldown = 0.42;
+            AUDIO.death(hz.type);
+            const burstColor = p.kind === 'aang' ? '#b8f0ff' : '#58c9ff';
+            spawnParticles(p.x + p.w * 0.5, p.y + p.h * 0.5, burstColor, 24, 150, 40);
+            return;
+          }
+        }
+      }
+
+      // Проверка финальных дверей
+      const dA = LEVEL_DATA.doors.aang;
+      const dK = LEVEL_DATA.doors.katara;
+      const rectA = { x: dA.x - dA.w * 0.5, y: dA.y - dA.h, w: dA.w, h: dA.h };
+      const rectK = { x: dK.x - dK.w * 0.5, y: dK.y - dK.h, w: dK.w, h: dK.h };
+
+      players.aang.atDoor = players.aang.alive && rectsOverlap(players.aang, rectA);
+      players.katara.atDoor = players.katara.alive && rectsOverlap(players.katara, rectK);
+
+      if (players.aang.atDoor && players.katara.atDoor) {
+        mode = 'victory_wait';
+        victoryTimer = CONFIG.VICTORY_DELAY;
+        AUDIO.victory();
+        spawnParticles(dA.x, dA.y - 34, '#ffe38e', 22, 130, 30);
+        spawnParticles(dK.x, dK.y - 34, '#7ae0ff', 22, 130, 30);
+        document.getElementById('victoryBanner').classList.add('visible');
+      }
+    }
+
+    function updateParticles(dt) {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 120 * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+    }
+
+    function stepSimulation(dt) {
+      worldTime += dt;
+      updateParticles(dt);
+      if (deathFlash > 0) deathFlash = Math.max(0, deathFlash - dt);
+
+      if (mode === 'victory_wait') {
+        victoryTimer -= dt;
+        if (victoryTimer <= 0) {
+          document.getElementById('victoryBanner').classList.remove('visible');
+          mode = 'quiz';
+          canvas.classList.add('blurred');
+          QUIZ_UI.open({
+            difficultyId: difficulty.id,
+            difficultyLabel: difficulty.label,
+            timeSec: elapsedRunTime,
+            attempts
+          });
+        }
+        return;
+      }
+
+      if (mode !== 'playing') return;
+
+      elapsedRunTime += dt;
+
+      if (deathCooldown > 0) {
+        deathCooldown -= dt;
+        if (deathCooldown <= 0) {
+          resetLevel(true);
+        }
+        return;
+      }
+
+      updateMechanisms(dt);
+
+      updatePlayer(players.aang, dt, { left: 'KeyA', right: 'KeyD' });
+      updatePlayer(players.katara, dt, { left: 'ArrowLeft', right: 'ArrowRight' });
+
+      checkHazardsAndDoors(dt);
+      updateHud();
+    }
+
+    // ========================================================
+    // РЕНДЕРИНГ CANVAS 2D (1600x900)
+    // ========================================================
+    function drawStoneBlock(x, y, w, h) {
+      ctx.fillStyle = CONFIG.PALETTE.stoneFill;
+      ctx.fillRect(x, y, w, h);
+
+      // Светлая верхняя кромка
+      ctx.fillStyle = CONFIG.PALETTE.stoneTop;
+      ctx.fillRect(x, y, w, Math.min(4, h));
+
+      // Нижняя тень
+      ctx.fillStyle = CONFIG.PALETTE.stoneDark;
+      ctx.fillRect(x, y + h - Math.min(4, h), w, Math.min(4, h));
+
+      // Разбивка на каменные плиты
+      ctx.strokeStyle = CONFIG.PALETTE.stoneStroke;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+
+      if (w > 48 && h <= 36) {
+        ctx.strokeStyle = 'rgba(35, 29, 24, 0.45)';
+        for (let sx = x + 48; sx < x + w - 12; sx += 48) {
+          ctx.beginPath();
+          ctx.moveTo(sx, y + 2);
+          ctx.lineTo(sx, y + h - 2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    function drawHazards() {
+      LEVEL_DATA.hazards.forEach(hz => {
+        ctx.save();
+        let cMain, cGlow;
+        if (hz.type === 'fire') {
+          cMain = CONFIG.PALETTE.fireMain;
+          cGlow = CONFIG.PALETTE.fireGlow;
+        } else if (hz.type === 'water') {
+          cMain = CONFIG.PALETTE.waterMain;
+          cGlow = CONFIG.PALETTE.waterGlow;
+        } else {
+          cMain = CONFIG.PALETTE.poisonMain;
+          cGlow = CONFIG.PALETTE.poisonGlow;
+        }
+
+        // Мягкое свечение над стихией
+        const glowGrad = ctx.createLinearGradient(0, hz.y - 12, 0, hz.y + hz.h);
+        glowGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        glowGrad.addColorStop(1, cMain + '44');
+        ctx.fillStyle = glowGrad;
+        ctx.fillRect(hz.x, hz.y - 12, hz.w, hz.h + 12);
+
+        // Тело стихии с плавной волной
+        ctx.beginPath();
+        ctx.moveTo(hz.x, hz.y + hz.h);
+        const steps = Math.max(8, Math.floor(hz.w / 14));
+        for (let i = 0; i <= steps; i++) {
+          const px = hz.x + (hz.w * i) / steps;
+          const wave = Math.sin(worldTime * 4.2 + i * 0.85 + hz.x * 0.02) * 2.4;
+          ctx.lineTo(px, hz.y + wave);
+        }
+        ctx.lineTo(hz.x + hz.w, hz.y + hz.h);
+        ctx.closePath();
+        ctx.fillStyle = cMain;
+        ctx.fill();
+
+        // Блик по гребню
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const px = hz.x + (hz.w * i) / steps;
+          const wave = Math.sin(worldTime * 4.2 + i * 0.85 + hz.x * 0.02) * 2.4;
+          if (i === 0) ctx.moveTo(px, hz.y + wave);
+          else ctx.lineTo(px, hz.y + wave);
+        }
+        ctx.strokeStyle = cGlow;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // Пузырьки для ядовитой жижи
+        if (hz.type === 'poison') {
+          ctx.fillStyle = '#b4ffd6';
+          for (let b = 0; b < 3; b++) {
+            const bx = hz.x + 25 + ((b * 67 + worldTime * 14) % Math.max(30, hz.w - 40));
+            const by = hz.y + 3 - ((worldTime * 18 + b * 7) % 9);
+            ctx.beginPath();
+            ctx.arc(bx, by, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      });
+    }
+
+    function findTargetAnchor(targetId) {
+      const g = LEVEL_DATA.gates.find(i => i.id === targetId);
+      if (g) return { x: g.x + g.w * 0.5, y: g.y + g.h * 0.5 };
+      const b = LEVEL_DATA.bridges.find(i => i.id === targetId);
+      if (b) return { x: b.x + b.w * 0.5, y: b.y + b.h * 0.5 };
+      const lf = LEVEL_DATA.lifts.find(i => i.id === targetId);
+      if (lf) return { x: lf.x + lf.w * 0.5, y: state.lifts[lf.id].y + lf.h * 0.5 };
+      const src = LEVEL_DATA.beamSources.find(i => i.id === targetId);
+      if (src) return { x: src.x, y: src.y };
+      return null;
+    }
+
+    function drawHintLines() {
+      if (difficulty.hintLines === 'none') return;
+      const always = difficulty.hintLines === 'always';
+
+      const drawLink = (x1, y1, x2, y2, color, active) => {
+        if (!always && !active) return;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = active ? 0.72 : 0.28;
+        ctx.lineWidth = active ? 2.4 : 1.6;
+        ctx.setLineDash([7, 7]);
+        ctx.lineDashOffset = -worldTime * (active ? 32 : 12);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        const mx = (x1 + x2) * 0.5;
+        const my = Math.min(y1, y2) - 24;
+        ctx.quadraticCurveTo(mx, my, x2, y2);
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      LEVEL_DATA.plates.forEach(pl => {
+        const active = !!state.plates[pl.id];
+        pl.targets.forEach(tid => {
+          const anchor = findTargetAnchor(tid);
+          if (anchor) drawLink(pl.x, pl.y - 6, anchor.x, anchor.y, pl.color, active);
+        });
+      });
+
+      LEVEL_DATA.levers.forEach(lv => {
+        const active = !!state.levers[lv.id];
+        lv.targets.forEach(tid => {
+          const anchor = findTargetAnchor(tid);
+          if (anchor) drawLink(lv.x, lv.y - 20, anchor.x, anchor.y, lv.color, active);
+        });
+      });
+
+      LEVEL_DATA.timedButtons.forEach(tb => {
+        const active = state.timed[tb.id] > 0;
+        tb.targets.forEach(tid => {
+          const anchor = findTargetAnchor(tid);
+          if (anchor) drawLink(tb.x, tb.y - 10, anchor.x, anchor.y, tb.color, active);
+        });
+      });
+
+      LEVEL_DATA.receivers.forEach(r => {
+        const active = !!state.receivers[r.id];
+        r.targets.forEach(tid => {
+          const anchor = findTargetAnchor(tid);
+          if (anchor) drawLink(r.x, r.y, anchor.x, anchor.y, r.color, active);
+        });
+      });
+    }
+
+    function drawMechanisms() {
+      // 1. Ворота
+      LEVEL_DATA.gates.forEach(g => {
+        const openRatio = state.gates[g.id];
+        const curH = g.h * (1 - openRatio);
+        if (curH > 1) {
+          ctx.fillStyle = '#3c342e';
+          ctx.fillRect(g.x, g.y, g.w, curH);
+          ctx.strokeStyle = g.color;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(g.x + 1, g.y + 1, g.w - 2, Math.max(2, curH - 2));
+
+          // Горизонтальные полосы ворот
+          ctx.fillStyle = g.color + '88';
+          for (let ry = g.y + 12; ry < g.y + curH - 8; ry += 20) {
+            ctx.fillRect(g.x + 4, ry, g.w - 8, 4);
+          }
+        }
+      });
+
+      // 2. Мосты (пунктирный контур, когда неактивны; светящийся камень, когда активны)
+      LEVEL_DATA.bridges.forEach(b => {
+        const active = state.bridges[b.id];
+        if (active) {
+          ctx.fillStyle = '#4a3f36';
+          ctx.fillRect(b.x, b.y, b.w, b.h);
+          ctx.fillStyle = b.color;
+          ctx.fillRect(b.x, b.y, b.w, 4);
+          ctx.strokeStyle = '#1f1915';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(b.x, b.y, b.w, b.h);
+        } else {
+          ctx.save();
+          ctx.strokeStyle = b.color;
+          ctx.globalAlpha = 0.35;
+          ctx.setLineDash([6, 6]);
+          ctx.lineWidth = 2;
+          ctx.strokeRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2);
+          ctx.restore();
+        }
+      });
+
+      // 3. Взлетающие платформы
+      LEVEL_DATA.lifts.forEach(lf => {
+        const cur = state.lifts[lf.id];
+        // Направляющие рельсы шахты
+        ctx.save();
+        ctx.strokeStyle = cur.active ? lf.color + '66' : 'rgba(255,255,255,0.08)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 6]);
+        ctx.beginPath();
+        ctx.moveTo(lf.x + lf.w * 0.5, lf.activeY + lf.h);
+        ctx.lineTo(lf.x + lf.w * 0.5, lf.restY + lf.h);
+        ctx.stroke();
+        ctx.restore();
+
+        // Платформа
+        if (cur.active) {
+          ctx.save();
+          ctx.shadowColor = lf.color;
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = '#5c4e3e';
+          ctx.fillRect(lf.x, cur.y, lf.w, lf.h);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = '#4a4038';
+          ctx.fillRect(lf.x, cur.y, lf.w, lf.h);
+        }
+
+        ctx.fillStyle = cur.active ? lf.color : lf.color + '77';
+        ctx.fillRect(lf.x, cur.y, lf.w, 4);
+        ctx.strokeStyle = '#241d18';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(lf.x, cur.y, lf.w, lf.h);
+
+        // Стрелочки подъёма
+        ctx.fillStyle = cur.active ? '#fff7d6' : 'rgba(255,255,255,0.28)';
+        ctx.font = '700 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(cur.active ? '▲ ▲' : '═', lf.x + lf.w * 0.5, cur.y + 13);
+      });
+
+      // 4. Нажимные плиты
+      LEVEL_DATA.plates.forEach(pl => {
+        const active = state.plates[pl.id];
+        const h = active ? 4 : 9;
+        ctx.fillStyle = '#332b25';
+        ctx.fillRect(pl.x - pl.w * 0.5 - 3, pl.y - 3, pl.w + 6, 4);
+        ctx.fillStyle = active ? '#ffffff' : pl.color;
+        ctx.fillRect(pl.x - pl.w * 0.5, pl.y - h, pl.w, h);
+        ctx.strokeStyle = pl.color;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(pl.x - pl.w * 0.5, pl.y - h, pl.w, h);
+      });
+
+      // 5. Временные кнопки с круговым индикатором таймера
+      LEVEL_DATA.timedButtons.forEach(tb => {
+        const rem = state.timed[tb.id];
+        const ratio = rem / difficulty.timedDuration;
+        const active = rem > 0;
+        const h = active ? 5 : 11;
+
+        ctx.fillStyle = '#2e2620';
+        ctx.fillRect(tb.x - tb.w * 0.5 - 3, tb.y - 3, tb.w + 6, 4);
+        ctx.fillStyle = active ? (rem <= 2 ? '#ff6b6b' : tb.color) : tb.color + 'bb';
+        ctx.fillRect(tb.x - tb.w * 0.5, tb.y - h, tb.w, h);
+
+        // Круговой таймер над кнопкой
+        const cx = tb.x;
+        const cy = tb.y - 34;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(18, 14, 11, 0.78)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        if (active) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, 14, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * ratio);
+          ctx.strokeStyle = rem <= 2 ? '#ff5f5f' : tb.color;
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#fff';
+          ctx.font = '700 10px monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(rem.toFixed(1), cx, cy + 0.5);
+        } else {
+          ctx.fillStyle = tb.color;
+          ctx.font = '700 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('⏱', cx, cy + 0.5);
+        }
+        ctx.restore();
+      });
+
+      // 6. Рычаги
+      LEVEL_DATA.levers.forEach(lv => {
+        const on = state.levers[lv.id];
+        ctx.save();
+        ctx.fillStyle = '#382f28';
+        ctx.fillRect(lv.x - 14, lv.y - 7, 28, 7);
+
+        const ang = on ? 0.55 : -0.55;
+        const hx = lv.x + Math.sin(ang) * 26;
+        const hy = lv.y - 6 - Math.cos(ang) * 26;
+
+        ctx.strokeStyle = '#d6c4a8';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(lv.x, lv.y - 6);
+        ctx.lineTo(hx, hy);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(hx, hy, 6, 0, Math.PI * 2);
+        ctx.fillStyle = on ? '#ffffff' : lv.color;
+        ctx.fill();
+        ctx.strokeStyle = lv.color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Подсказка взаимодействия, если игрок рядом
+        if (isAnyPlayerNear(lv.x, lv.y - 18)) {
+          drawInteractBadge(lv.x, lv.y - 46, 'S / ↓');
+        }
+        ctx.restore();
+      });
+
+      // 7. Источники луча
+      const sig = getSignalMap();
+      LEVEL_DATA.beamSources.forEach(src => {
+        const on = src.condition(sig);
+        ctx.save();
+        ctx.translate(src.x, src.y);
+        ctx.rotate((src.angle * Math.PI) / 180);
+        ctx.fillStyle = '#4a3d31';
+        ctx.strokeStyle = on ? '#ffe38e' : '#85735c';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = on ? '#fff5c2' : '#5e5144';
+        ctx.fillRect(8, -5, 11, 10);
+        ctx.restore();
+      });
+
+      // 8. Поворотные зеркала
+      LEVEL_DATA.mirrors.forEach(m => {
+        const deg = state.mirrors[m.id];
+        const rad = (deg * Math.PI) / 180;
+        const near = isAnyPlayerNear(m.x, m.y);
+
+        ctx.save();
+        ctx.translate(m.x, m.y);
+
+        // Кольцо-ореол при приближении
+        ctx.beginPath();
+        ctx.arc(0, 0, m.halfLen + 3, 0, Math.PI * 2);
+        ctx.strokeStyle = near ? 'rgba(255, 227, 142, 0.55)' : 'rgba(214, 170, 78, 0.16)';
+        ctx.lineWidth = near ? 2 : 1;
+        ctx.stroke();
+
+        // Полотно зеркала
+        ctx.rotate(rad);
+        ctx.strokeStyle = '#d4a94e';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-m.halfLen, 0);
+        ctx.lineTo(m.halfLen, 0);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#d9f7ff';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-m.halfLen + 2, 0);
+        ctx.lineTo(m.halfLen - 2, 0);
+        ctx.stroke();
+
+        // Центральный шарнир
+        ctx.beginPath();
+        ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffe38e';
+        ctx.fill();
+        ctx.restore();
+
+        if (near) {
+          drawInteractBadge(m.x, m.y - 36, `${deg}° · S/↓`);
+        }
+      });
+
+      // 9. Кристаллы-приёмники
+      LEVEL_DATA.receivers.forEach(r => {
+        const lit = state.receivers[r.id];
+        const rad = difficulty.receiverRadius;
+        ctx.save();
+        ctx.translate(r.x, r.y);
+
+        // Зона захвата луча (аккуратный тонкий обод)
+        ctx.beginPath();
+        ctx.arc(0, 0, rad, 0, Math.PI * 2);
+        ctx.strokeStyle = lit ? r.color : r.color + '44';
+        ctx.lineWidth = lit ? 2.2 : 1.2;
+        ctx.stroke();
+
+        if (lit) {
+          ctx.shadowColor = r.color;
+          ctx.shadowBlur = 18;
+        }
+
+        // Ромб кристалла
+        const s = 13 + (lit ? Math.sin(worldTime * 8) * 1.5 : 0);
+        ctx.beginPath();
+        ctx.moveTo(0, -s);
+        ctx.lineTo(s * 0.72, 0);
+        ctx.lineTo(0, s);
+        ctx.lineTo(-s * 0.72, 0);
+        ctx.closePath();
+        ctx.fillStyle = lit ? '#ffffff' : '#3d342c';
+        ctx.fill();
+        ctx.strokeStyle = r.color;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    function isAnyPlayerNear(x, y) {
+      for (const p of [players.aang, players.katara]) {
+        if (!p || !p.alive) continue;
+        if (Math.hypot(p.x + p.w * 0.5 - x, p.y + p.h * 0.5 - y) < CONFIG.PHYSICS.INTERACT_RADIUS) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function drawInteractBadge(x, y, text) {
+      ctx.save();
+      ctx.font = '700 11px "Segoe UI", sans-serif';
+      const w = ctx.measureText(text).width + 14;
+      ctx.fillStyle = 'rgba(18, 14, 11, 0.88)';
+      ctx.strokeStyle = '#e0b354';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(x - w * 0.5, y - 10, w, 20, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffe9a8';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+
+    function drawBeams() {
+      beams.forEach(beam => {
+        if (beam.points.length < 2) return;
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const tracePath = () => {
+          ctx.beginPath();
+          ctx.moveTo(beam.points[0].x, beam.points[0].y);
+          for (let i = 1; i < beam.points.length; i++) {
+            ctx.lineTo(beam.points[i].x, beam.points[i].y);
+          }
+        };
+
+        // Внешнее золотистое свечение
+        tracePath();
+        ctx.strokeStyle = 'rgba(255, 208, 86, 0.24)';
+        ctx.lineWidth = 14;
+        ctx.stroke();
+
+        // Средний луч
+        tracePath();
+        ctx.strokeStyle = '#ffdc6b';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        // Яркое ядро
+        tracePath();
+        ctx.strokeStyle = '#fffbe8';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Блики в точках отражения
+        for (let i = 1; i < beam.points.length; i++) {
+          const pt = beam.points[i];
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.kind === 'receiver' ? 9 : 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#fff7d1';
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+    }
+
+    function drawDoors() {
+      const entries = [
+        { d: LEVEL_DATA.doors.aang, active: players.aang.atDoor, color: CONFIG.PALETTE.aangTunic, symbol: '🌪', label: 'Аанг' },
+        { d: LEVEL_DATA.doors.katara, active: players.katara.atDoor, color: CONFIG.PALETTE.kataraParka, symbol: '💧', label: 'Катара' }
+      ];
+
+      entries.forEach(({ d, active, color, symbol, label }) => {
+        const left = d.x - d.w * 0.5;
+        const top = d.y - d.h;
+        ctx.save();
+
+        // Арка двери
+        ctx.beginPath();
+        ctx.arc(d.x, top + d.w * 0.5, d.w * 0.5, Math.PI, 0);
+        ctx.lineTo(left + d.w, d.y);
+        ctx.lineTo(left, d.y);
+        ctx.closePath();
+
+        if (active) {
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 24;
+          ctx.fillStyle = color + 'cc';
+        } else {
+          ctx.fillStyle = '#261f1a';
+        }
+        ctx.fill();
+
+        ctx.strokeStyle = active ? '#fff2c2' : color;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.font = '20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(symbol, d.x, d.y - d.h * 0.45);
+
+        ctx.font = '700 11px "Segoe UI", sans-serif';
+        ctx.fillStyle = active ? '#fff4cf' : '#c7baa7';
+        ctx.fillText(label, d.x, top - 10);
+        ctx.restore();
+      });
+    }
+
+    // Векторная классическая отрисовка Аанга и Катары
+    function drawCharacter(p) {
+      if (!p.alive) return;
+      const cx = p.x + p.w * 0.5;
+      const bob = p.grounded ? Math.sin(p.animPhase) * 2.2 : 0;
+      const legSwing = p.grounded ? Math.sin(p.animPhase) * 5 : 4;
+
+      ctx.save();
+      ctx.translate(cx, p.y + p.h);
+
+      // Мягкая тень на земле
+      if (p.grounded) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 12, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.translate(0, bob);
+      ctx.scale(p.facing, 1);
+
+      if (p.kind === 'aang') {
+        // Ноги / сапоги
+        ctx.strokeStyle = '#5c3c24';
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-4, -12);
+        ctx.lineTo(-4 - legSwing, -2);
+        ctx.moveTo(4, -12);
+        ctx.lineTo(4 + legSwing, -2);
+        ctx.stroke();
+
+        // Плащ-накидка кочевников воздуха (развевается)
+        ctx.fillStyle = CONFIG.PALETTE.aangCloak;
+        ctx.beginPath();
+        ctx.moveTo(-6, -28);
+        ctx.lineTo(-14 - Math.abs(p.vx) * 0.02, -13);
+        ctx.lineTo(-2, -14);
+        ctx.closePath();
+        ctx.fill();
+
+        // Жёлто-оранжевая туника
+        ctx.fillStyle = CONFIG.PALETTE.aangTunic;
+        ctx.beginPath();
+        ctx.roundRect(-9, -30, 18, 20, 6);
+        ctx.fill();
+
+        // Пояс
+        ctx.fillStyle = '#c84b1c';
+        ctx.fillRect(-9, -18, 18, 4);
+
+        // Голова
+        ctx.fillStyle = '#f5cfa8';
+        ctx.beginPath();
+        ctx.arc(0, -37, 9.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Узнаваемая светло-голубая стрелка на голове Аанга
+        ctx.fillStyle = CONFIG.PALETTE.aangArrow;
+        ctx.beginPath();
+        ctx.moveTo(0, -46);
+        ctx.lineTo(3.8, -39.5);
+        ctx.lineTo(1.6, -39.5);
+        ctx.lineTo(1.6, -36);
+        ctx.lineTo(-1.6, -36);
+        ctx.lineTo(-1.6, -39.5);
+        ctx.lineTo(-3.8, -39.5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Глаз по направлению взгляда
+        ctx.fillStyle = '#241a13';
+        ctx.beginPath();
+        ctx.arc(4.2, -36.5, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Катара: ноги
+        ctx.strokeStyle = '#1c3a5e';
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-4, -11);
+        ctx.lineTo(-4 - legSwing, -2);
+        ctx.moveTo(4, -11);
+        ctx.lineTo(4 + legSwing, -2);
+        ctx.stroke();
+
+        // Косички / локоны сзади
+        ctx.strokeStyle = CONFIG.PALETTE.kataraHair;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-6, -36);
+        ctx.quadraticCurveTo(-13, -29, -11 - Math.abs(p.vx) * 0.015, -20);
+        ctx.stroke();
+
+        // Синяя парка Племени Воды (трапеция)
+        ctx.fillStyle = CONFIG.PALETTE.kataraParka;
+        ctx.beginPath();
+        ctx.moveTo(-8, -30);
+        ctx.lineTo(8, -30);
+        ctx.lineTo(11, -10);
+        ctx.lineTo(-11, -10);
+        ctx.closePath();
+        ctx.fill();
+
+        // Белая меховая окантовка парки
+        ctx.fillStyle = CONFIG.PALETTE.kataraTrim;
+        ctx.fillRect(-11, -12, 22, 3.5);
+        ctx.fillRect(-2, -30, 4, 19);
+
+        // Голова
+        ctx.fillStyle = '#e5b892';
+        ctx.beginPath();
+        ctx.arc(0, -37, 9.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Волосы и две боковые косички-петельки
+        ctx.fillStyle = CONFIG.PALETTE.kataraHair;
+        ctx.beginPath();
+        ctx.arc(-1, -39, 9.4, Math.PI * 0.95, Math.PI * 2.05);
+        ctx.fill();
+        ctx.fillRect(5, -36, 3, 7);
+
+        // Ожерелье Племени Воды
+        ctx.fillStyle = '#4dd2ff';
+        ctx.fillRect(-4, -29.5, 8, 2.5);
+
+        // Глаз
+        ctx.fillStyle = '#153454';
+        ctx.beginPath();
+        ctx.arc(4, -36.5, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawParticles() {
+      particles.forEach(pt => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    function render() {
+      if (!bgCanvas) buildStaticBackdrop();
+      ctx.drawImage(bgCanvas, 0, 0);
+
+      // Линии-подсказки под механизмами
+      drawHintLines();
+
+      // Статичные блоки храма
+      for (let i = 0; i < LEVEL_DATA.solids.length; i++) {
+        const s = LEVEL_DATA.solids[i];
+        drawStoneBlock(s.x, s.y, s.w, s.h);
+      }
+
+      // Стихийные зоны
+      drawHazards();
+
+      // Финальные двери
+      drawDoors();
+
+      // Интерактивные механизмы
+      drawMechanisms();
+
+      // Световые лучи
+      drawBeams();
+
+      // Персонажи
+      drawCharacter(players.aang);
+      drawCharacter(players.katara);
+
+      // Частицы
+      drawParticles();
+
+      // Короткая вспышка при гибели
+      if (deathFlash > 0) {
+        ctx.fillStyle = `rgba(235, 75, 55, ${deathFlash * 0.55})`;
+        ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
+      }
+    }
+
+    function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      const frameDt = Math.max(0, Math.min(CONFIG.MAX_FRAME_DT, (ts - lastTs) / 1000));
+      lastTs = ts;
+
+      accumulator += frameDt;
+      while (accumulator >= CONFIG.FIXED_DT) {
+        stepSimulation(CONFIG.FIXED_DT);
+        accumulator -= CONFIG.FIXED_DT;
+      }
+
+      render();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function updateHud() {
+      const timerEl = document.getElementById('hudTimer');
+      const attEl = document.getElementById('hudAttempts');
+      const diffEl = document.getElementById('hudDiffBadge');
+      if (timerEl) timerEl.textContent = formatTime(elapsedRunTime);
+      if (attEl) attEl.textContent = String(attempts);
+      if (diffEl) {
+        diffEl.textContent = difficulty.label;
+        diffEl.className = `hud-badge ${difficulty.id}`;
+      }
+    }
+
+    function updateSoundButton() {
+      const btn = document.getElementById('hudSoundBtn');
+      if (!btn) return;
+      const m = AUDIO.isMuted();
+      btn.textContent = m ? '🔇 Без звука (M)' : '🔊 Звук (M)';
+      btn.classList.toggle('muted', m);
+    }
+
+    // Публичные методы управления режимами
+    function startNewGame(diffId) {
+      AUDIO.unlock();
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      difficulty = CONFIG.DIFFICULTIES[diffId] || CONFIG.DIFFICULTIES.normal;
+      elapsedRunTime = 0;
+      attempts = 1;
+      keysDown.clear();
+      canvas.classList.remove('blurred');
+      document.getElementById('menuOverlay').classList.add('hidden');
+      document.getElementById('pauseOverlay').classList.add('hidden');
+      document.getElementById('quizOverlay').classList.add('hidden');
+      document.getElementById('hudBar').classList.add('visible');
+      resetLevel(false);
+      mode = 'playing';
+      AUDIO.uiConfirm();
+    }
+
+    function togglePause() {
+      if (mode === 'playing') {
+        mode = 'paused';
+        keysDown.clear();
+        document.getElementById('pauseOverlay').classList.remove('hidden');
+      } else if (mode === 'paused') {
+        mode = 'playing';
+        document.getElementById('pauseOverlay').classList.add('hidden');
+      }
+    }
+
+    function returnToMenu() {
+      mode = 'menu';
+      keysDown.clear();
+      canvas.classList.remove('blurred');
+      document.getElementById('pauseOverlay').classList.add('hidden');
+      document.getElementById('quizOverlay').classList.add('hidden');
+      document.getElementById('victoryBanner').classList.remove('visible');
+      document.getElementById('hudBar').classList.remove('visible');
+      document.getElementById('menuOverlay').classList.remove('hidden');
+      resetLevel(false);
+    }
+
+    function init() {
+      buildStaticBackdrop();
+      resetLevel(false);
+
+      // Единый обработчик клавиатуры без залипания клавиш
+      window.addEventListener('keydown', (e) => {
+        const preventCodes = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'];
+        const activeTag = document.activeElement?.tagName;
+        const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+
+        if (!isTyping && (preventCodes.includes(e.code) || (e.code === 'Enter' && mode === 'quiz'))) {
+          e.preventDefault();
+        }
+
+        AUDIO.unlock();
+
+        // Переключение звука работает в любом режиме (кроме ввода текста)
+        if (!isTyping && e.code === 'KeyM' && !e.repeat) {
+          AUDIO.toggleMute();
+          updateSoundButton();
+          return;
+        }
+
+        // Режим тестов перехватывает клавиши полностью
+        if (mode === 'quiz') {
+          QUIZ_UI.handleKeyDown(e, isTyping);
+          return;
+        }
+
+        if (mode === 'menu') return;
+
+        if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) {
+          togglePause();
+          return;
+        }
+
+        if (e.code === 'KeyR' && !e.repeat && (mode === 'playing' || mode === 'paused')) {
+          if (mode === 'paused') togglePause();
+          resetLevel(true);
+          AUDIO.mechanism();
+          return;
+        }
+
+        if (mode !== 'playing') return;
+
+        keysDown.add(e.code);
+
+        if (!e.repeat) {
+          if (e.code === 'KeyW') players.aang.jumpBuffer = CONFIG.PHYSICS.JUMP_BUFFER;
+          if (e.code === 'ArrowUp') players.katara.jumpBuffer = CONFIG.PHYSICS.JUMP_BUFFER;
+          if (e.code === 'KeyS') triggerInteract('aang');
+          if (e.code === 'ArrowDown') triggerInteract('katara');
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        keysDown.delete(e.code);
+      });
+
+      window.addEventListener('blur', () => {
+        keysDown.clear();
+      });
+
+      // Кнопки HUD и меню паузы
+      document.getElementById('hudSoundBtn').addEventListener('click', () => {
+        AUDIO.unlock();
+        AUDIO.toggleMute();
+        updateSoundButton();
+      });
+      document.getElementById('hudRestartBtn').addEventListener('click', () => {
+        if (mode === 'playing' || mode === 'paused') {
+          if (mode === 'paused') togglePause();
+          resetLevel(true);
+          AUDIO.mechanism();
+        }
+      });
+      document.getElementById('hudPauseBtn').addEventListener('click', () => togglePause());
+      document.getElementById('resumeBtn').addEventListener('click', () => togglePause());
+      document.getElementById('pauseRestartBtn').addEventListener('click', () => {
+        togglePause();
+        resetLevel(true);
+        AUDIO.mechanism();
+      });
+      document.getElementById('pauseMenuBtn').addEventListener('click', () => returnToMenu());
+
+      rafId = requestAnimationFrame(loop);
+    }
+
+    return {
+      init,
+      startNewGame,
+      returnToMenu,
+      resetLevel,
+      getMode: () => mode,
+      // Вспомогательные геттеры для отладки и автотестов
+      _debug: {
+        getState: () => ({ mode, difficulty, players, state, beams }),
+        setMirror: (id, deg) => { state.mirrors[id] = deg; computeBeams(); },
+        setLever: (id, val) => { state.levers[id] = val; computeBeams(); },
+        triggerVictoryNow: () => {
+          players.aang.x = LEVEL_DATA.doors.aang.x - 14;
+          players.aang.y = LEVEL_DATA.doors.aang.y - 44;
+          players.katara.x = LEVEL_DATA.doors.katara.x - 14;
+          players.katara.y = LEVEL_DATA.doors.katara.y - 44;
+        }
+      }
+    };
+  })();
+
+  /* =========================================================================
+     МОДУЛЬ 7: QUIZ_UI — Сплит-скрин тесты, защита от подсматривания, PNG
+     ========================================================================= */
+  const QUIZ_UI = (() => {
+    const overlay = document.getElementById('quizOverlay');
+    const stage1El = document.getElementById('quizStage1');
+    const stage2El = document.getElementById('quizStage2');
+    const loadingEl = document.getElementById('quizLoading');
+    const stage3El = document.getElementById('quizStage3');
+    const stageLabel = document.getElementById('quizStageLabel');
+    const progressWrap = document.getElementById('quizProgressWrap');
+    const progressText = document.getElementById('quizProgressText');
+    const progressFill = document.getElementById('quizProgressFill');
+
+    let step = 'stage1'; // 'stage1' | 'stage2' | 'loading' | 'results'
+    let qIndex = 0;
+    let runStats = { difficultyId: 'normal', difficultyLabel: 'Нормальный', timeSec: 0, attempts: 1 };
+
+    let p1Cursor = 0;
+    let p2Cursor = 0;
+    let p1Locked = false;
+    let p2Locked = false;
+    let p1Answers = [];
+    let p2Answers = [];
+
+    let z1Filtered = TESTS_DATA.zodiacs.slice();
+    let z2Filtered = TESTS_DATA.zodiacs.slice();
+    let z1Cursor = 0;
+    let z2Cursor = 0;
+    let z1ChosenId = null;
+    let z2ChosenId = null;
+    let lastResult = null;
+    let transitionPending = false;
+
+    const letters = ['A', 'B', 'C', 'D'];
+
+    function open(stats) {
+      runStats = stats || runStats;
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      resetQuizState();
+      overlay.classList.remove('hidden');
+      renderStage1();
+    }
+
+    function resetQuizState() {
+      step = 'stage1';
+      qIndex = 0;
+      p1Cursor = 0;
+      p2Cursor = 0;
+      p1Locked = false;
+      p2Locked = false;
+      p1Answers = [];
+      p2Answers = [];
+      z1Filtered = TESTS_DATA.zodiacs.slice();
+      z2Filtered = TESTS_DATA.zodiacs.slice();
+      z1Cursor = 0;
+      z2Cursor = 0;
+      z1ChosenId = null;
+      z2ChosenId = null;
+      transitionPending = false;
+
+      const s1 = document.getElementById('p1ZodiacSearch');
+      const s2 = document.getElementById('p2ZodiacSearch');
+      if (s1) s1.value = '';
+      if (s2) s2.value = '';
+
+      stage1El.classList.remove('hidden-view');
+      stage2El.classList.add('hidden-view');
+      loadingEl.classList.add('hidden-view');
+      stage3El.classList.add('hidden-view');
+      progressWrap.classList.remove('hidden-view');
+    }
+
+    function renderStage1() {
+      const q = TESTS_DATA.questions[qIndex];
+      stageLabel.textContent = 'Этап 1 из 2 · Тест характеров';
+      progressText.textContent = `Вопрос ${qIndex + 1} / ${TESTS_DATA.questions.length}`;
+      progressFill.style.width = `${((qIndex + 1) / TESTS_DATA.questions.length) * 100}%`;
+      document.getElementById('questionTitle').textContent = q.title;
+
+      renderPlayerQuestionPane(1, document.getElementById('p1Options'), q, p1Cursor, p1Locked);
+      renderPlayerQuestionPane(2, document.getElementById('p2Options'), q, p2Cursor, p2Locked);
+    }
+
+    function renderPlayerQuestionPane(playerNum, container, q, cursor, locked) {
+      container.innerHTML = '';
+
+      if (locked) {
+        const shield = document.createElement('div');
+        shield.className = 'locked-shield';
+        shield.innerHTML = `
+          <div class="locked-check">✓</div>
+          <div class="locked-title">Ответ принят ✓</div>
+          <div class="locked-sub">Выбор скрыт от подсматривания.<br>Ожидаем второго игрока...</div>
+        `;
+        container.appendChild(shield);
+        return;
+      }
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-item' + (idx === cursor ? ' active' : '');
+        btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${optText}</span>`;
+        btn.addEventListener('click', () => {
+          if (transitionPending) return;
+          if (playerNum === 1) {
+            p1Cursor = idx;
+            confirmStage1(1);
+          } else {
+            p2Cursor = idx;
+            confirmStage1(2);
+          }
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function confirmStage1(playerNum) {
+      if (step !== 'stage1' || transitionPending) return;
+      if (playerNum === 1 && !p1Locked) {
+        p1Answers[qIndex] = p1Cursor;
+        p1Locked = true;
+        AUDIO.uiConfirm();
+      } else if (playerNum === 2 && !p2Locked) {
+        p2Answers[qIndex] = p2Cursor;
+        p2Locked = true;
+        AUDIO.uiConfirm();
+      } else {
+        return;
+      }
+
+      renderStage1();
+
+      if (p1Locked && p2Locked) {
+        transitionPending = true;
+        setTimeout(() => {
+          transitionPending = false;
+          if (qIndex < TESTS_DATA.questions.length - 1) {
+            qIndex++;
+            p1Cursor = 0;
+            p2Cursor = 0;
+            p1Locked = false;
+            p2Locked = false;
+            renderStage1();
+          } else {
+            enterStage2();
+          }
+        }, 360);
+      }
+    }
+
+    function enterStage2() {
+      step = 'stage2';
+      stage1El.classList.add('hidden-view');
+      stage2El.classList.remove('hidden-view');
+      stageLabel.textContent = 'Этап 2 из 2 · Знаки зодиака';
+      progressText.textContent = 'Астрология';
+      progressFill.style.width = '100%';
+      renderZodiacPane(1);
+      renderZodiacPane(2);
+    }
+
+    function renderZodiacPane(playerNum) {
+      const contentEl = document.getElementById(playerNum === 1 ? 'p1ZodiacContent' : 'p2ZodiacContent');
+      const chosenId = playerNum === 1 ? z1ChosenId : z2ChosenId;
+
+      if (chosenId !== null) {
+        const z = TESTS_DATA.zodiacs[chosenId];
+        contentEl.innerHTML = `
+          <div class="locked-shield">
+            <div class="locked-check">${z.icon}</div>
+            <div class="locked-title">Знак принят: ${z.name} ✓</div>
+            <div class="locked-sub">Стихия: ${z.element} · Ожидаем партнёра...</div>
+          </div>
+        `;
+        return;
+      }
+
+      // Убедимся, что элементы поиска и сетки на месте (после перезапуска теста)
+      if (!document.getElementById(playerNum === 1 ? 'p1ZodiacGrid' : 'p2ZodiacGrid')) {
+        const keyLabel = playerNum === 1 ? 'Space' : 'Enter';
+        const prefix = playerNum === 1 ? 'p1' : 'p2';
+        contentEl.innerHTML = `
+          <input id="${prefix}ZodiacSearch" class="zodiac-search" type="text" placeholder="Поиск знака (например, Рыбы, Лев)..." autocomplete="off">
+          <div id="${prefix}ZodiacGrid" class="zodiac-grid"></div>
+          <button type="button" id="${prefix}ZodiacConfirmBtn" class="pane-confirm-btn">Подтвердить выбор (${keyLabel})</button>
+        `;
+        bindZodiacInputs(playerNum);
+      }
+
+      const grid = document.getElementById(playerNum === 1 ? 'p1ZodiacGrid' : 'p2ZodiacGrid');
+      const list = playerNum === 1 ? z1Filtered : z2Filtered;
+      const cursor = playerNum === 1 ? z1Cursor : z2Cursor;
+
+      grid.innerHTML = '';
+      if (list.length === 0) {
+        grid.innerHTML = '<div style="grid-column: 1/-1; color: var(--text-muted); font-size: 13px; padding: 12px;">Знак не найден — уточните название</div>';
+        return;
+      }
+
+      list.forEach((z, idx) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'zodiac-item' + (idx === cursor ? ' active' : '');
+        item.innerHTML = `
+          <span class="zodiac-icon">${z.icon}</span>
+          <span class="zodiac-meta">
+            <span class="zodiac-name">${z.name}</span>
+            <span class="zodiac-dates">${z.dates}</span>
+          </span>
+        `;
+        item.addEventListener('click', () => {
+          if (playerNum === 1) {
+            z1Cursor = idx;
+            confirmZodiac(1);
+          } else {
+            z2Cursor = idx;
+            confirmZodiac(2);
+          }
+        });
+        grid.appendChild(item);
+
+        if (idx === cursor) {
+          item.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    }
+
+    function confirmZodiac(playerNum) {
+      if (step !== 'stage2' || transitionPending) return;
+      if (playerNum === 1 && z1ChosenId === null && z1Filtered.length > 0) {
+        z1ChosenId = z1Filtered[z1Cursor].id;
+        AUDIO.uiConfirm();
+        renderZodiacPane(1);
+      } else if (playerNum === 2 && z2ChosenId === null && z2Filtered.length > 0) {
+        z2ChosenId = z2Filtered[z2Cursor].id;
+        AUDIO.uiConfirm();
+        renderZodiacPane(2);
+      } else {
+        return;
+      }
+
+      if (z1ChosenId !== null && z2ChosenId !== null) {
+        transitionPending = true;
+        setTimeout(() => {
+          transitionPending = false;
+          runAnalysis();
+        }, 320);
+      }
+    }
+
+    async function runAnalysis() {
+      step = 'loading';
+      stage2El.classList.add('hidden-view');
+      loadingEl.classList.remove('hidden-view');
+      progressWrap.classList.add('hidden-view');
+      stageLabel.textContent = 'Анализ совместимости';
+
+      const provider = document.getElementById('aiProviderSelect').value;
+      const apiKey = document.getElementById('aiKeyInput').value;
+
+      const result = await AI_ANALYZER.analyze(
+        p1Answers,
+        p2Answers,
+        z1ChosenId,
+        z2ChosenId,
+        runStats,
+        { provider, apiKey }
+      );
+
+      lastResult = result;
+      showResults(result);
+    }
+
+    function showResults(res) {
+      step = 'results';
+      loadingEl.classList.add('hidden-view');
+      stage3El.classList.remove('hidden-view');
+      stageLabel.textContent = 'Этап 3 · Итоги совместимости';
+
+      const z1 = TESTS_DATA.zodiacs[z1ChosenId];
+      const z2 = TESTS_DATA.zodiacs[z2ChosenId];
+
+      document.getElementById('resArchetype').textContent = res.archetype;
+      const badge = document.getElementById('resSourceBadge');
+      if (res.source === 'ai') {
+        badge.textContent = '✨ Проанализировано ИИ';
+        badge.className = 'source-badge ai';
+      } else {
+        badge.textContent = '⚙️ Локальный расчёт';
+        badge.className = 'source-badge';
+      }
+
+      document.getElementById('resPersonalitySummary').textContent = res.personalitySummary;
+      document.getElementById('resZodiacHeading').textContent = `Союз знаков: ${z1.icon} ${z1.name} + ${z2.icon} ${z2.name}`;
+      document.getElementById('resZodiacSummary').textContent = res.zodiacSummary;
+
+      const strengthsEl = document.getElementById('resStrengths');
+      strengthsEl.innerHTML = '';
+      res.strengths.forEach(str => {
+        const pill = document.createElement('div');
+        pill.className = 'strength-pill';
+        pill.innerHTML = `<span>✦</span><span>${escapeHtml(str)}</span>`;
+        strengthsEl.appendChild(pill);
+      });
+
+      document.getElementById('resAdvice').textContent = res.advice;
+
+      document.getElementById('resRunStats').innerHTML = `
+        <span>Храм пройден на сложности: <strong>${escapeHtml(runStats.difficultyLabel)}</strong></span>
+        <span>Время: <strong>${formatTime(runStats.timeSec)}</strong></span>
+        <span>Попыток: <strong>${runStats.attempts}</strong></span>
+      `;
+
+      // Сброс и плавная анимация 3 шкал
+      const b1 = document.getElementById('resBar1');
+      const b2 = document.getElementById('resBar2');
+      const bt = document.getElementById('resBarTotal');
+      b1.style.width = '0%';
+      b2.style.width = '0%';
+      bt.style.width = '0%';
+
+      animateCounter(document.getElementById('resScore1'), res.personalityScore);
+      animateCounter(document.getElementById('resScore2'), res.zodiacScore);
+      animateCounter(document.getElementById('resTotal'), res.totalScore);
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          b1.style.width = `${res.personalityScore}%`;
+          b2.style.width = `${res.zodiacScore}%`;
+          bt.style.width = `${res.totalScore}%`;
+        });
+      });
+
+      AUDIO.victory();
+    }
+
+    function animateCounter(el, target) {
+      const start = performance.now();
+      const duration = 950;
+      function tick(now) {
+        const p = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = `${Math.round(target * eased)}%`;
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Генерация и скачивание красивой PNG-открытки на скрытом <canvas>
+    function downloadPngCard() {
+      if (!lastResult) return;
+      const c = document.createElement('canvas');
+      c.width = 1200;
+      c.height = 800;
+      const g = c.getContext('2d');
+
+      const z1 = TESTS_DATA.zodiacs[z1ChosenId];
+      const z2 = TESTS_DATA.zodiacs[z2ChosenId];
+
+      // Фон открытки
+      const bg = g.createLinearGradient(0, 0, 1200, 800);
+      bg.addColorStop(0, '#241c16');
+      bg.addColorStop(0.5, '#18120e');
+      bg.addColorStop(1, '#120e0b');
+      g.fillStyle = bg;
+      g.fillRect(0, 0, 1200, 800);
+
+      // Мягкие стихийные ореолы по бокам
+      const radL = g.createRadialGradient(180, 160, 20, 180, 160, 340);
+      radL.addColorStop(0, 'rgba(73, 182, 255, 0.18)');
+      radL.addColorStop(1, 'rgba(73, 182, 255, 0)');
+      g.fillStyle = radL;
+      g.fillRect(0, 0, 1200, 800);
+
+      const radR = g.createRadialGradient(1020, 160, 20, 1020, 160, 340);
+      radR.addColorStop(0, 'rgba(242, 157, 56, 0.18)');
+      radR.addColorStop(1, 'rgba(242, 157, 56, 0)');
+      g.fillStyle = radR;
+      g.fillRect(0, 0, 1200, 800);
+
+      // Золотая двойная рамка
+      g.strokeStyle = '#d6aa4e';
+      g.lineWidth = 4;
+      g.strokeRect(24, 24, 1152, 752);
+      g.strokeStyle = 'rgba(243, 206, 120, 0.35)';
+      g.lineWidth = 1.5;
+      g.strokeRect(36, 36, 1128, 728);
+
+      // Шапка
+      g.fillStyle = '#e5bd67';
+      g.font = '700 18px "Segoe UI", sans-serif';
+      g.textAlign = 'center';
+      g.fillText('✦ ААНГ И КАТАРА: ПУТЬ БАЛАНСА · КАРТА СОВМЕСТИМОСТИ ✦', 600, 78);
+
+      // Архетип пары
+      g.fillStyle = '#fff3d1';
+      g.font = '800 44px "Segoe UI", sans-serif';
+      g.fillText(lastResult.archetype, 600, 136);
+
+      // Пара знаков зодиака
+      g.fillStyle = '#c8baa6';
+      g.font = '600 22px "Segoe UI", sans-serif';
+      g.fillText(`${z1.icon} ${z1.name} (${z1.element})   ×   ${z2.icon} ${z2.name} (${z2.element})`, 600, 178);
+
+      // Три карточки баллов
+      const cards = [
+        { title: 'Характеры (Тест №1)', val: lastResult.personalityScore, c1: '#3299e6', c2: '#74d1ff', x: 70, w: 330 },
+        { title: 'Знаки зодиака (Тест №2)', val: lastResult.zodiacScore, c1: '#d87a24', c2: '#ffbe5c', x: 430, w: 330 },
+        { title: 'ОБЩАЯ СОВМЕСТИМОСТЬ', val: lastResult.totalScore, c1: '#49b6ff', c2: '#f3ce78', x: 790, w: 340, highlight: true }
+      ];
+
+      cards.forEach(card => {
+        g.fillStyle = card.highlight ? 'rgba(66, 48, 28, 0.92)' : 'rgba(32, 25, 20, 0.9)';
+        g.strokeStyle = card.highlight ? '#f3ce78' : 'rgba(214, 170, 78, 0.45)';
+        g.lineWidth = card.highlight ? 2.5 : 1.5;
+        g.beginPath();
+        g.roundRect(card.x, 212, card.w, 126, 14);
+        g.fill();
+        g.stroke();
+
+        g.textAlign = 'left';
+        g.fillStyle = card.highlight ? '#f3ce78' : '#b7a995';
+        g.font = '700 16px "Segoe UI", sans-serif';
+        g.fillText(card.title, card.x + 22, 246);
+
+        g.fillStyle = card.highlight ? '#fff3cc' : '#ffffff';
+        g.font = '800 44px "Segoe UI", sans-serif';
+        g.fillText(`${card.val}%`, card.x + 22, 300);
+
+        // Шкала
+        g.fillStyle = 'rgba(255,255,255,0.12)';
+        g.beginPath();
+        g.roundRect(card.x + 22, 314, card.w - 44, 10, 5);
+        g.fill();
+
+        const barGrad = g.createLinearGradient(card.x + 22, 0, card.x + card.w - 22, 0);
+        barGrad.addColorStop(0, card.c1);
+        barGrad.addColorStop(1, card.c2);
+        g.fillStyle = barGrad;
+        g.beginPath();
+        g.roundRect(card.x + 22, 314, Math.max(10, ((card.w - 44) * card.val) / 100), 10, 5);
+        g.fill();
+      });
+
+      // Краткий разбор
+      g.fillStyle = 'rgba(28, 22, 17, 0.88)';
+      g.strokeStyle = 'rgba(214, 170, 78, 0.28)';
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.roundRect(70, 364, 1060, 210, 14);
+      g.fill();
+      g.stroke();
+
+      g.fillStyle = '#f3ce78';
+      g.font = '700 17px "Segoe UI", sans-serif';
+      g.fillText('Краткий вывод:', 96, 398);
+
+      g.fillStyle = '#efe3d1';
+      g.font = '400 18px "Segoe UI", sans-serif';
+      const summaryText = `${lastResult.personalitySummary} ${lastResult.zodiacSummary}`;
+      drawWrappedText(g, summaryText, 96, 430, 1008, 26, 4);
+
+      g.fillStyle = '#f3ce78';
+      g.font = '700 16px "Segoe UI", sans-serif';
+      g.fillText('Совет:', 96, 548);
+      g.fillStyle = '#f7ebd4';
+      g.font = '400 16px "Segoe UI", sans-serif';
+      drawWrappedText(g, lastResult.advice, 160, 548, 944, 22, 2);
+
+      // 3 сильные стороны
+      lastResult.strengths.forEach((st, idx) => {
+        const sx = 70 + idx * 360;
+        g.fillStyle = 'rgba(69, 209, 140, 0.14)';
+        g.strokeStyle = 'rgba(69, 209, 140, 0.45)';
+        g.lineWidth = 1.5;
+        g.beginPath();
+        g.roundRect(sx, 598, 340, 62, 10);
+        g.fill();
+        g.stroke();
+
+        g.fillStyle = '#b9f7d5';
+        g.font = '600 15px "Segoe UI", sans-serif';
+        drawWrappedText(g, `✦ ${st}`, sx + 16, 626, 308, 20, 2);
+      });
+
+      // Нижняя строка статистики и источника
+      g.fillStyle = '#b7a995';
+      g.font = '600 16px "Segoe UI", sans-serif';
+      g.textAlign = 'left';
+      g.fillText(
+        `Сложность: ${runStats.difficultyLabel}   ·   Время: ${formatTime(runStats.timeSec)}   ·   Попыток: ${runStats.attempts}`,
+        70,
+        724
+      );
+
+      g.textAlign = 'right';
+      g.fillStyle = lastResult.source === 'ai' ? '#9ed9ff' : '#e5bd67';
+      g.fillText(
+        lastResult.source === 'ai' ? '✨ Проанализировано ИИ' : '⚙️ Локальный расчёт',
+        1130,
+        724
+      );
+
+      const link = document.createElement('a');
+      link.download = 'avatar_compatibility_result.png';
+      link.href = c.toDataURL('image/png');
+      link.click();
+      AUDIO.uiConfirm();
+    }
+
+    function drawWrappedText(ctx2d, text, x, y, maxWidth, lineHeight, maxLines) {
+      const words = String(text).split(/\s+/);
+      let line = '';
+      let lineCount = 0;
+      for (let i = 0; i < words.length; i++) {
+        const test = line ? `${line} ${words[i]}` : words[i];
+        if (ctx2d.measureText(test).width > maxWidth && line) {
+          lineCount++;
+          if (lineCount >= maxLines) {
+            ctx2d.fillText(line.slice(0, Math.max(0, line.length - 1)) + '…', x, y);
+            return;
+          }
+          ctx2d.fillText(line, x, y);
+          line = words[i];
+          y += lineHeight;
+        } else {
+          line = test;
+        }
+      }
+      if (line) ctx2d.fillText(line, x, y);
+    }
+
+    function handleKeyDown(e, isTyping) {
+      if (e.repeat) return;
+
+      if (step === 'stage1') {
+        // Левая колонка (Игрок 1): ↑ / ↓ + Space
+        if (!p1Locked) {
+          if (e.code === 'ArrowUp') {
+            p1Cursor = (p1Cursor + 3) % 4;
+            AUDIO.uiMove();
+            renderStage1();
+          } else if (e.code === 'ArrowDown') {
+            p1Cursor = (p1Cursor + 1) % 4;
+            AUDIO.uiMove();
+            renderStage1();
+          } else if (e.code === 'Space') {
+            confirmStage1(1);
+          }
+        }
+        // Правая колонка (Игрок 2): W / S + Enter
+        if (!p2Locked) {
+          if (e.code === 'KeyW') {
+            p2Cursor = (p2Cursor + 3) % 4;
+            AUDIO.uiMove();
+            renderStage1();
+          } else if (e.code === 'KeyS') {
+            p2Cursor = (p2Cursor + 1) % 4;
+            AUDIO.uiMove();
+            renderStage1();
+          } else if (e.code === 'Enter') {
+            confirmStage1(2);
+          }
+        }
+      } else if (step === 'stage2') {
+        const activeId = document.activeElement?.id || '';
+
+        // Если фокус в поле поиска — разрешаем ввод текста и подтверждение Enter/Space аккуратно
+        if (isTyping) {
+          if (e.code === 'Enter') {
+            e.preventDefault();
+            if (activeId === 'p1ZodiacSearch') confirmZodiac(1);
+            if (activeId === 'p2ZodiacSearch') confirmZodiac(2);
+          } else if (e.code === 'ArrowDown' || e.code === 'ArrowUp') {
+            e.preventDefault();
+            const delta = e.code === 'ArrowDown' ? 1 : -1;
+            if (activeId === 'p1ZodiacSearch' && z1Filtered.length > 0) {
+              z1Cursor = (z1Cursor + delta + z1Filtered.length) % z1Filtered.length;
+              AUDIO.uiMove();
+              renderZodiacPane(1);
+            } else if (activeId === 'p2ZodiacSearch' && z2Filtered.length > 0) {
+              z2Cursor = (z2Cursor + delta + z2Filtered.length) % z2Filtered.length;
+              AUDIO.uiMove();
+              renderZodiacPane(2);
+            }
+          }
+          return;
+        }
+
+        // Левая колонка: ↑ / ↓ + Space
+        if (z1ChosenId === null && z1Filtered.length > 0) {
+          if (e.code === 'ArrowUp') {
+            z1Cursor = (z1Cursor - 1 + z1Filtered.length) % z1Filtered.length;
+            AUDIO.uiMove();
+            renderZodiacPane(1);
+          } else if (e.code === 'ArrowDown') {
+            z1Cursor = (z1Cursor + 1) % z1Filtered.length;
+            AUDIO.uiMove();
+            renderZodiacPane(1);
+          } else if (e.code === 'Space') {
+            confirmZodiac(1);
+          }
+        }
+
+        // Правая колонка: W / S + Enter
+        if (z2ChosenId === null && z2Filtered.length > 0) {
+          if (e.code === 'KeyW') {
+            z2Cursor = (z2Cursor - 1 + z2Filtered.length) % z2Filtered.length;
+            AUDIO.uiMove();
+            renderZodiacPane(2);
+          } else if (e.code === 'KeyS') {
+            z2Cursor = (z2Cursor + 1) % z2Filtered.length;
+            AUDIO.uiMove();
+            renderZodiacPane(2);
+          } else if (e.code === 'Enter') {
+            confirmZodiac(2);
+          }
+        }
+      }
+    }
+
+    function bindZodiacInputs(playerNum) {
+      const searchEl = document.getElementById(playerNum === 1 ? 'p1ZodiacSearch' : 'p2ZodiacSearch');
+      const confirmBtn = document.getElementById(playerNum === 1 ? 'p1ZodiacConfirmBtn' : 'p2ZodiacConfirmBtn');
+
+      if (searchEl) {
+        searchEl.addEventListener('input', () => {
+          const q = searchEl.value.trim().toLowerCase();
+          const filtered = TESTS_DATA.zodiacs.filter(z =>
+            z.name.toLowerCase().includes(q) ||
+            z.element.toLowerCase().includes(q) ||
+            z.dates.toLowerCase().includes(q)
+          );
+          if (playerNum === 1) {
+            z1Filtered = filtered;
+            z1Cursor = 0;
+            renderZodiacPane(1);
+          } else {
+            z2Filtered = filtered;
+            z2Cursor = 0;
+            renderZodiacPane(2);
+          }
+        });
+      }
+
+      if (confirmBtn) {
+        confirmBtn.addEventListener('click', () => confirmZodiac(playerNum));
+      }
+    }
+
+    function init() {
+      bindZodiacInputs(1);
+      bindZodiacInputs(2);
+
+      document.getElementById('downloadPngBtn').addEventListener('click', () => downloadPngCard());
+      document.getElementById('retakeQuizBtn').addEventListener('click', () => {
+        AUDIO.uiConfirm();
+        resetQuizState();
+        renderStage1();
+      });
+      document.getElementById('backToMenuBtn').addEventListener('click', () => {
+        AUDIO.uiConfirm();
+        GAME_ENGINE.returnToMenu();
+      });
+    }
+
+    return { init, open, handleKeyDown };
+  })();
+
+  /* =========================================================================
+     ИНИЦИАЛИЗАЦИЯ ГЛАВНОГО МЕНЮ И ПРИЛОЖЕНИЯ
+     ========================================================================= */
+  (() => {
+    let selectedDiff = 'normal';
+
+    document.querySelectorAll('.diff-card').forEach(card => {
+      card.addEventListener('click', () => {
+        AUDIO.unlock();
+        AUDIO.uiMove();
+        selectedDiff = card.dataset.diff;
+        document.querySelectorAll('.diff-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+      });
+    });
+
+    document.getElementById('startGameBtn').addEventListener('click', () => {
+      GAME_ENGINE.startNewGame(selectedDiff);
+    });
+
+    document.getElementById('toggleApiDrawerBtn').addEventListener('click', () => {
+      document.getElementById('apiDrawer').classList.toggle('open');
+    });
+
+    QUIZ_UI.init();
+    GAME_ENGINE.init();
+  })();
+  </script>
+</body>
+</html>
