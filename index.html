@@ -517,6 +517,113 @@
     }
 
     /* ============================================================
+       ПОЛНОЭКРАННЫЙ ОВЕРЛЕЙ МЕМОВ 2026 ПРИ СМЕРТИ (ЗАТУХАНИЕ 3 СЕК)
+       ============================================================ */
+    .meme-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .meme-overlay.active {
+      display: flex;
+      animation: memeFade3s 3s ease-out forwards;
+    }
+
+    .meme-stage {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(24px, 4.5vh, 52px) clamp(20px, 5vw, 72px);
+      text-align: center;
+      position: relative;
+    }
+
+    .meme-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 2;
+    }
+
+    .meme-pill {
+      background: rgba(0, 0, 0, 0.72);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
+      padding: 6px 18px;
+      font-size: clamp(12px, 1.3vw, 16px);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    .meme-caption {
+      font-family: Impact, 'Arial Black', 'Segoe UI', sans-serif;
+      font-size: clamp(28px, 4.6vw, 66px);
+      font-weight: 900;
+      line-height: 1.08;
+      text-transform: uppercase;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+      max-width: 92vw;
+      z-index: 2;
+      -webkit-text-stroke: 2.5px #000000;
+      text-shadow:
+        -3px -3px 0 #000,
+         3px -3px 0 #000,
+        -3px  3px 0 #000,
+         3px  3px 0 #000,
+         0px  8px 24px rgba(0, 0, 0, 0.85);
+    }
+
+    .meme-art-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-height: 52vh;
+      z-index: 2;
+    }
+
+    .meme-art-wrap svg {
+      height: min(44vh, 380px);
+      width: auto;
+      max-width: 82vw;
+      filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.72));
+    }
+
+    .meme-subtag {
+      position: absolute;
+      bottom: 14px;
+      right: 22px;
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.78);
+      background: rgba(0, 0, 0, 0.55);
+      padding: 4px 12px;
+      border-radius: 8px;
+      z-index: 2;
+    }
+
+    @keyframes memeFade3s {
+      0%   { opacity: 0; transform: scale(1.06); }
+      5%   { opacity: 0.96; transform: scale(1); }
+      28%  { opacity: 0.94; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.985); }
+    }
+
+    /* ============================================================
        МОДАЛЬНОЕ ОКНО СПЛИТ-СКРИН ТЕСТОВ И ИИ-РЕЗУЛЬТАТОВ
        ============================================================ */
     .quiz-modal-backdrop {
@@ -1080,6 +1187,7 @@
         <div class="hud-group">
           <div class="hud-pill">
             <span id="hudDiffBadge" class="hud-badge normal">Нормальный</span>
+            <span class="hud-stat">Уровень: <strong id="hudLevel">1 / 2</strong></span>
             <span class="hud-stat">Чекпоинт: <strong id="hudCheckpoint">Ярус I</strong></span>
             <span class="hud-stat">Время: <strong id="hudTimer">00:00</strong></span>
             <span class="hud-stat">Попытка: <strong id="hudAttempts">1</strong></span>
@@ -1093,6 +1201,7 @@
         <div class="hud-group">
           <button id="hudSoundBtn" class="hud-btn" title="Вкл/выкл звук (M)">🔊 Звук (M)</button>
           <button id="hudRestartBtn" class="hud-btn" title="К чекпоинту (R)">↻ Чекпоинт (R)</button>
+          <button id="hudSkipBtn" class="hud-btn" title="Пропустить текущий уровень">⏭ Пропуск</button>
           <button id="hudPauseBtn" class="hud-btn" title="Пауза (P / Esc)">⏸ Пауза (P)</button>
         </div>
       </div>
@@ -1103,8 +1212,8 @@
           <div class="menu-emblem">✦ Храм Четырёх Стихий ✦</div>
           <h1 class="menu-title">Аанг и Катара: Путь Баланса</h1>
           <p class="menu-subtitle">
-            Кооперативный пазл-платформер на одном экране: пройдите 4 яруса древнего храма, направьте лучи света
-            и откройте финальное испытание совместимости.
+            Кооперативный пазл-платформер на одном экране: покорите 2 уникальных храма (по 4 яруса с чекпоинтами),
+            направьте лучи света и откройте финальные тесты совместимости.
           </p>
 
           <div id="diffGrid" class="diff-grid">
@@ -1173,7 +1282,7 @@
           <button id="startGameBtn" class="btn-primary">Начать испытание</button>
 
           <div class="menu-footer-row">
-            <span>3 чекпоинта на ярусах (нужно коснуться обоим) · Стражи храма и усложнённые пазлы</span>
+            <span>2 уровня · 3 чекпоинта на каждом · 20 мемов 2026 года при гибели</span>
             <span>·</span>
             <button type="button" id="toggleApiDrawerBtn" class="link-btn">Настройки ИИ-анализа (опционально)</button>
           </div>
@@ -1200,8 +1309,10 @@
           <p class="menu-subtitle" style="margin-bottom: 8px;">Переведите дыхание и найдите баланс стихий.</p>
           <div class="pause-actions">
             <button id="resumeBtn" class="btn-primary">Продолжить (P / Esc)</button>
+            <button id="pauseSkipBtn" class="btn-secondary">⏭ Пропустить текущий уровень</button>
             <button id="pauseRestartBtn" class="btn-secondary">К последнему чекпоинту (R)</button>
-            <button id="pauseFullRestartBtn" class="btn-secondary">Начать храм с Яруса I</button>
+            <button id="pauseLevelRestartBtn" class="btn-secondary">Начать текущий уровень сначала</button>
+            <button id="pauseFullRestartBtn" class="btn-secondary">Начать игру с Уровня 1</button>
             <button id="pauseMenuBtn" class="btn-secondary">В главное меню</button>
           </div>
         </div>
@@ -1210,11 +1321,25 @@
       <!-- Уведомление чекпоинта -->
       <div id="checkpointToast" class="checkpoint-toast">✦ Чекпоинт сохранён: Ярус II ✦</div>
 
-      <!-- Баннер победы -->
+      <!-- Баннер победы / перехода между уровнями -->
       <div id="victoryBanner" class="victory-banner">
-        <h2>✦ Баланс Достигнут! ✦</h2>
-        <p>Врата Храма открыты — переходим к тесту совместимости...</p>
+        <h2 id="victoryBannerTitle">✦ Баланс Достигнут! ✦</h2>
+        <p id="victoryBannerSub">Врата Храма открыты — переходим к тесту совместимости...</p>
       </div>
+    </div>
+  </div>
+
+  <!-- Полноэкранный слой мемов 2026 года при смерти -->
+  <div id="memeOverlay" class="meme-overlay">
+    <div id="memeStage" class="meme-stage">
+      <div class="meme-badge-row">
+        <span id="memeYearBadge" class="meme-pill">МЕМ 2026</span>
+        <span id="memeVictimBadge" class="meme-pill">Аанг выбыл</span>
+      </div>
+      <div id="memeTopText" class="meme-caption"></div>
+      <div id="memeArtWrap" class="meme-art-wrap"></div>
+      <div id="memeBottomText" class="meme-caption"></div>
+      <div id="memeSubtag" class="meme-subtag"></div>
     </div>
   </div>
 
@@ -1627,225 +1752,597 @@
   })();
 
   /* =========================================================================
-     МОДУЛЬ 3: LEVEL_DATA — Усложнённый 4-ярусный уровень с чекпоинтами
+     МОДУЛЬ 3: LEVEL_DATA — 2 полноценных 4-ярусных уровня с чекпоинтами
      ========================================================================= */
   const LEVEL_DATA = {
-    tierLabels: [
-      { text: 'ЯРУС I · ВХОД В ХРАМ', x: 64, y: 722 },
-      { text: 'ЯРУС II · ЗАЛ ВРЕМЕННЫХ ПЕЧАТЕЙ', x: 64, y: 514 },
-      { text: 'ЯРУС III · ГАЛЕРЕЯ ЗЕРКАЛ И ЗАТВОРА', x: 190, y: 282 },
-      { text: 'ЯРУС IV · ВЕРШИНА БАЛАНСА', x: 1185, y: 54 }
-    ],
+    levels: [
+      /* ---------------------------------------------------------------------
+         УРОВЕНЬ 1: ХРАМ ДВУХ ИСТОКОВ (полностью переделанный старт справа!)
+         --------------------------------------------------------------------- */
+      {
+        id: 1,
+        name: 'Уровень 1 · Храм Двух Истоков',
+        theme: {
+          bgTop: '#261e18',
+          bgBottom: '#16110d',
+          stoneFill: '#5b5046',
+          stoneTop: '#857566',
+          stoneDark: '#383029',
+          stoneStroke: '#28221c',
+          labelColor: 'rgba(232, 186, 92, 0.34)'
+        },
+        tierLabels: [
+          { text: 'УР. 1 · ЯРУС I · ИСТОКИ ВОДЫ И ОГНЯ', x: 1120, y: 722 },
+          { text: 'УР. 1 · ЯРУС II · КОРИДОР ПЕЧАТЕЙ', x: 200, y: 514 },
+          { text: 'УР. 1 · ЯРУС III · ЗЕРКАЛА ЗАКАТА', x: 1020, y: 282 },
+          { text: 'УР. 1 · ЯРУС IV · ВРАТА ЦИТАДЕЛИ', x: 220, y: 54 }
+        ],
+        spawns: {
+          aang: { x: 1515, y: 832 },
+          katara: { x: 1460, y: 832 }
+        },
+        checkpoints: [
+          {
+            id: 'CP1',
+            tier: 2,
+            label: 'Ярус II',
+            x: 215,
+            y: 668,
+            spawnAang: { x: 185, y: 624 },
+            spawnKatara: { x: 225, y: 624 },
+            keepLevers: ['L1', 'L2']
+          },
+          {
+            id: 'CP2',
+            tier: 3,
+            label: 'Ярус III',
+            x: 1390,
+            y: 460,
+            spawnAang: { x: 1358, y: 416 },
+            spawnKatara: { x: 1398, y: 416 },
+            keepLevers: ['L1', 'L2', 'L3']
+          },
+          {
+            id: 'CP3',
+            tier: 4,
+            label: 'Ярус IV',
+            x: 675,
+            y: 228,
+            spawnAang: { x: 648, y: 184 },
+            spawnKatara: { x: 688, y: 184 },
+            keepLevers: ['L1', 'L2', 'L3', 'L4', 'L5']
+          }
+        ],
+        solids: [
+          // Внешние границы
+          { x: 0, y: 0, w: 24, h: 900 },
+          { x: 1576, y: 0, w: 24, h: 900 },
+          { x: 0, y: 0, w: 1600, h: 24 },
 
-    spawns: {
-      aang: { x: 64, y: 832 },
-      katara: { x: 126, y: 832 }
-    },
+          // --- ЯРУС 1 (пол y = 876, движение СПРАВА НАЛЕВО) ---
+          { x: 24, y: 876, w: 1552, h: 24 },
+          // Ступенька на верхний балкон над огнём для Катары (просвет снизу 58px > 44px — Аанг свободно проходит!)
+          { x: 995, y: 804, w: 66, h: 14 },
+          // Верхний балкон над огненным рвом (Аанг проходит снизу и держит плиту P1 прямо в огне!)
+          { x: 765, y: 760, w: 205, h: 14 },
+          // Перемычка над воротами G2
+          { x: 590, y: 692, w: 22, h: 74 },
+          // Две колонны в ядовитом рву слева
+          { x: 466, y: 824, w: 36, h: 52 },
+          { x: 370, y: 842, w: 36, h: 34 },
+          // Левая лестница Ярус 1 -> Ярус 2 (над ядовитой ямой!)
+          { x: 128, y: 806, w: 82, h: 14 },
+          { x: 24, y: 738, w: 82, h: 14 },
 
-    // Чекпоинты (активируются, когда оба героя коснулись алтаря)
-    checkpoints: [
-      {
-        id: 'CP1',
-        tier: 2,
-        label: 'Ярус II',
-        x: 1385,
-        y: 668,
-        spawnAang: { x: 1352, y: 624 },
-        spawnKatara: { x: 1392, y: 624 },
-        keepLevers: ['L1', 'L2']
+          // --- ЯРУС 2 (пол y = 668, слева проём x=24..160, движение СЛЕВА НАПРАВО) ---
+          { x: 160, y: 668, w: 1416, h: 24 },
+          // Узкие ступеньки в рвах Яруса 2
+          { x: 445, y: 636, w: 32, h: 32 },
+          { x: 1234, y: 634, w: 30, h: 34 },
+          // Перемычки над воротами G3 и G4
+          { x: 580, y: 484, w: 22, h: 74 },
+          { x: 1345, y: 484, w: 22, h: 74 },
+          // Правая лестница Ярус 2 -> Ярус 3 (над ядовитой ямой!)
+          { x: 1372, y: 598, w: 72, h: 14 },
+          { x: 1472, y: 532, w: 104, h: 14 },
+
+          // --- ЯРУС 3 (пол y = 460, справа проём x=1444..1576, оптика СПРАВА НАЛЕВО!) ---
+          { x: 24, y: 460, w: 1420, h: 24 },
+          // Центральная ступенька (просвет снизу 50px > 44px) и площадки под M2 и M3 (вне лучей!)
+          { x: 855, y: 396, w: 100, h: 14 },
+          { x: 985, y: 350, w: 88, h: 14 },
+          { x: 728, y: 350, w: 88, h: 14 },
+          // Узкий камень в водном рву Яруса 3
+          { x: 286, y: 432, w: 32, h: 28 },
+
+          // --- ЯРУС 4 (пол y = 228, шахты LIFT1 x=46..190 и LIFT2 x=434..576, СЛЕВА НАПРАВО!) ---
+          { x: 24, y: 228, w: 22, h: 24 },
+          { x: 190, y: 228, w: 244, h: 24 },
+          { x: 576, y: 228, w: 394, h: 24 },
+          // Алтарь для зеркала M5 (просвет снизу 52px, слева от луча M5 -> R3)
+          { x: 790, y: 162, w: 82, h: 14 },
+          // Дно ядовитой пропасти под LIFT3
+          { x: 966, y: 240, w: 223, h: 12 },
+          // Правая терраса Святилища (переход на Уровень 2)
+          { x: 1185, y: 164, w: 391, h: 88 },
+          // Перемычка над воротами G5
+          { x: 1245, y: 24, w: 22, h: 40 }
+        ],
+        hazards: [
+          // Ярус 1
+          { x: 1170, y: 866, w: 210, h: 12, type: 'water' },
+          { x: 760, y: 866, w: 220, h: 12, type: 'fire' },
+          { x: 310, y: 866, w: 240, h: 12, type: 'poison' },
+          { x: 24, y: 866, w: 136, h: 12, type: 'poison' },
+          // Ярус 2
+          { x: 385, y: 658, w: 150, h: 12, type: 'water' },
+          { x: 775, y: 658, w: 230, h: 12, type: 'poison' },
+          { x: 1175, y: 658, w: 70, h: 12, type: 'fire' },
+          { x: 1251, y: 658, w: 70, h: 12, type: 'water' },
+          { x: 1448, y: 658, w: 128, h: 12, type: 'poison' },
+          // Ярус 3
+          { x: 1170, y: 450, w: 96, h: 12, type: 'fire' },
+          { x: 240, y: 450, w: 126, h: 12, type: 'water' },
+          // Ярус 4
+          { x: 970, y: 228, w: 215, h: 14, type: 'poison' }
+        ],
+        patrolOrbs: [
+          { id: 'ORB1', x1: 436, y1: 735, x2: 436, y2: 842, r: 12, speed: 90, phase: 0.1 },
+          { id: 'ORB2', x1: 398, y1: 598, x2: 522, y2: 598, r: 12, speed: 98, phase: 0.5 },
+          { id: 'ORB3', x1: 890, y1: 528, x2: 890, y2: 636, r: 12, speed: 90, phase: 0.2 },
+          { id: 'ORB4', x1: 1158, y1: 78, x2: 1158, y2: 180, r: 12, speed: 92, phase: 0.4 }
+        ],
+        plates: [
+          // P1 прямо в огне — только Аанг может удерживать ворота G1 для Катары!
+          { id: 'P1', x: 865, y: 876, w: 48, color: '#f29d38', targets: ['G1'] },
+          { id: 'P2', x: 700, y: 876, w: 46, color: '#e6b85c', targets: ['G2'] },
+          { id: 'P3', x: 635, y: 668, w: 42, color: '#58d6ff', targets: ['G3'] },
+          { id: 'P4', x: 1045, y: 668, w: 42, color: '#54e39f', targets: ['B2a', 'B2b'] },
+          { id: 'P5', x: 310, y: 228, w: 48, color: '#ffe38e', targets: ['LIFT2'] },
+          { id: 'P6', x: 1300, y: 164, w: 42, color: '#f3ce78', targets: ['G5'] }
+        ],
+        levers: [
+          { id: 'L1', x: 1110, y: 876, color: '#49b6ff', initial: false, tier: 1, targets: ['B1a', 'B1b'] },
+          { id: 'L2', x: 250, y: 876, color: '#e6b85c', initial: false, tier: 1, targets: ['G2'] },
+          { id: 'L3', x: 1392, y: 668, color: '#ff9642', initial: false, tier: 2, targets: ['G4'] },
+          { id: 'L4', x: 1300, y: 460, color: '#ffe38e', initial: false, tier: 3, targets: ['SRC1'] },
+          { id: 'L5', x: 615, y: 228, color: '#78e0ff', initial: false, tier: 3, targets: ['LIFT2'] }
+        ],
+        timedButtons: [
+          { id: 'TB1', x: 320, y: 668, w: 42, color: '#58d6ff', targets: ['G3'] },
+          { id: 'TB2', x: 720, y: 668, w: 42, color: '#54e39f', targets: ['B2a', 'B2b'] },
+          { id: 'TB3', x: 1125, y: 668, w: 42, color: '#ff9642', targets: ['G4'] },
+          { id: 'TB4', x: 935, y: 228, w: 42, color: '#f3ce78', targets: ['G5'] }
+        ],
+        gates: [
+          { id: 'G1', x: 855, y: 692, w: 22, h: 68, color: '#f29d38', condition: (s) => s.P1 },
+          { id: 'G2', x: 590, y: 766, w: 22, h: 110, color: '#e6b85c', condition: (s) => s.P2 || s.L2 },
+          { id: 'G3', x: 580, y: 558, w: 22, h: 110, color: '#58d6ff', condition: (s) => s.TB1 || s.P3 },
+          { id: 'G4', x: 1345, y: 558, w: 22, h: 110, color: '#ff9642', condition: (s) => s.TB3 || s.L3 },
+          { id: 'G5', x: 1245, y: 64, w: 22, h: 100, color: '#f3ce78', condition: (s) => s.TB4 || s.P6 }
+        ],
+        bridges: [
+          { id: 'B1a', x: 1290, y: 842, w: 75, h: 14, color: '#49b6ff', condition: (s) => s.L1 },
+          { id: 'B1b', x: 1185, y: 824, w: 72, h: 14, color: '#49b6ff', condition: (s) => s.L1 },
+          { id: 'B2a', x: 790, y: 638, w: 80, h: 14, color: '#54e39f', condition: (s) => s.TB2 || s.P4 },
+          { id: 'B2b', x: 910, y: 620, w: 80, h: 14, color: '#54e39f', condition: (s) => s.TB2 || s.P4 }
+        ],
+        beamSources: [
+          { id: 'SRC1', x: 1340, y: 395, angle: 180, condition: (s) => s.L4 },
+          { id: 'SRC2', x: 725, y: 106, angle: 0, condition: () => true }
+        ],
+        // Ярус 3 (справа налево): M1(30°) -> M2(30°) -> M3(150°) -> M4(150°->R1 | 0°->R2)
+        // Ярус 4 (слева направо): SRC2(0°) -> M5(30°) -> R3
+        mirrors: [
+          { id: 'M1', x: 1120, y: 395, initialAngle: 60, halfLen: 26, tier: 3 },
+          { id: 'M2', x: 1060, y: 291, initialAngle: 120, halfLen: 26, tier: 3 },
+          { id: 'M3', x: 740, y: 291, initialAngle: 60, halfLen: 26, tier: 3 },
+          { id: 'M4', x: 680, y: 395, initialAngle: 60, halfLen: 26, tier: 3 },
+          { id: 'M5', x: 855, y: 106, initialAngle: 60, halfLen: 26, tier: 4 }
+        ],
+        receivers: [
+          { id: 'R1', x: 440, y: 395, color: '#ffcf5c', targets: ['LIFT1'] },
+          { id: 'R2', x: 620, y: 291, color: '#78e0ff', targets: ['LIFT2'] },
+          { id: 'R3', x: 905, y: 193, color: '#ffe38e', targets: ['LIFT3'] }
+        ],
+        lifts: [
+          { id: 'LIFT1', x: 58, w: 120, h: 16, restY: 444, activeY: 228, color: '#ffcf5c', condition: (s) => s.R1 },
+          { id: 'LIFT2', x: 446, w: 118, h: 16, restY: 444, activeY: 228, color: '#78e0ff', condition: (s) => (s.R2 && s.P5) || s.L5 },
+          { id: 'LIFT3', x: 1030, w: 100, h: 16, restY: 212, activeY: 164, color: '#ffe38e', condition: (s) => s.R3 }
+        ],
+        doors: {
+          aang: { x: 1405, y: 164, w: 50, h: 68, owner: 'aang' },
+          katara: { x: 1500, y: 164, w: 50, h: 68, owner: 'katara' }
+        }
       },
+
+      /* ---------------------------------------------------------------------
+         УРОВЕНЬ 2: ЦИТАДЕЛЬ ЗАТМЕНИЯ (сложный финал перед тестами совместимости!)
+         --------------------------------------------------------------------- */
       {
-        id: 'CP2',
-        tier: 3,
-        label: 'Ярус III',
-        x: 192,
-        y: 460,
-        spawnAang: { x: 164, y: 416 },
-        spawnKatara: { x: 202, y: 416 },
-        keepLevers: ['L1', 'L2', 'L3']
-      },
-      {
-        id: 'CP3',
-        tier: 4,
-        label: 'Ярус IV',
-        x: 925,
-        y: 228,
-        spawnAang: { x: 896, y: 184 },
-        spawnKatara: { x: 934, y: 184 },
-        keepLevers: ['L1', 'L2', 'L3', 'L4', 'L5', 'L6']
+        id: 2,
+        name: 'Уровень 2 · Цитадель Затмения',
+        theme: {
+          bgTop: '#171e26',
+          bgBottom: '#0d1218',
+          stoneFill: '#3f4c58',
+          stoneTop: '#64798c',
+          stoneDark: '#263038',
+          stoneStroke: '#1a2229',
+          labelColor: 'rgba(130, 212, 255, 0.34)'
+        },
+        tierLabels: [
+          { text: 'УР. 2 · ЯРУС I · ВРАТА ЗАТМЕНИЯ', x: 64, y: 722 },
+          { text: 'УР. 2 · ЯРУС II · ГАЛЕРЕЯ СТРАЖЕЙ', x: 64, y: 514 },
+          { text: 'УР. 2 · ЯРУС III · ОПТИЧЕСКИЙ ЗАТВОР', x: 190, y: 282 },
+          { text: 'УР. 2 · ЯРУС IV · ВЕРШИНА БАЛАНСА', x: 1185, y: 54 }
+        ],
+        spawns: {
+          aang: { x: 64, y: 832 },
+          katara: { x: 126, y: 832 }
+        },
+        checkpoints: [
+          {
+            id: 'CP1',
+            tier: 2,
+            label: 'Ярус II',
+            x: 1385,
+            y: 668,
+            spawnAang: { x: 1352, y: 624 },
+            spawnKatara: { x: 1392, y: 624 },
+            keepLevers: ['L1', 'L2']
+          },
+          {
+            id: 'CP2',
+            tier: 3,
+            label: 'Ярус III',
+            x: 192,
+            y: 460,
+            spawnAang: { x: 164, y: 416 },
+            spawnKatara: { x: 202, y: 416 },
+            keepLevers: ['L1', 'L2', 'L3']
+          },
+          {
+            id: 'CP3',
+            tier: 4,
+            label: 'Ярус IV',
+            x: 925,
+            y: 228,
+            spawnAang: { x: 896, y: 184 },
+            spawnKatara: { x: 934, y: 184 },
+            keepLevers: ['L1', 'L2', 'L3', 'L4', 'L5', 'L6']
+          }
+        ],
+        solids: [
+          // Внешние границы
+          { x: 0, y: 0, w: 24, h: 900 },
+          { x: 1576, y: 0, w: 24, h: 900 },
+          { x: 0, y: 0, w: 1600, h: 24 },
+
+          // --- ЯРУС 1 (пол y = 876) ---
+          { x: 24, y: 876, w: 1552, h: 24 },
+          { x: 975, y: 842, w: 36, h: 34 },
+          { x: 1075, y: 824, w: 36, h: 52 },
+          { x: 990, y: 766, w: 108, h: 16 },
+          { x: 1226, y: 692, w: 22, h: 74 },
+          { x: 1320, y: 808, w: 96, h: 14 },
+          { x: 1468, y: 740, w: 108, h: 14 },
+
+          // --- ЯРУС 2 (пол y = 668) ---
+          { x: 24, y: 668, w: 1420, h: 24 },
+          { x: 1156, y: 636, w: 34, h: 32 },
+          { x: 350, y: 634, w: 30, h: 34 },
+          { x: 1030, y: 484, w: 22, h: 74 },
+          { x: 246, y: 484, w: 22, h: 74 },
+          { x: 132, y: 598, w: 86, h: 14 },
+          { x: 24, y: 532, w: 88, h: 14 },
+
+          // --- ЯРУС 3 (пол y = 460) ---
+          { x: 158, y: 460, w: 1418, h: 24 },
+          { x: 626, y: 396, w: 110, h: 14 },
+          { x: 498, y: 350, w: 88, h: 14 },
+          { x: 776, y: 350, w: 88, h: 14 },
+          { x: 1278, y: 432, w: 32, h: 28 },
+
+          // --- ЯРУС 4 (пол y = 228) ---
+          { x: 1552, y: 228, w: 24, h: 24 },
+          { x: 1168, y: 228, w: 236, h: 24 },
+          { x: 636, y: 228, w: 388, h: 24 },
+          { x: 812, y: 158, w: 84, h: 14 },
+          { x: 412, y: 240, w: 228, h: 12 },
+          { x: 24, y: 164, w: 392, h: 88 },
+          { x: 330, y: 24, w: 22, h: 40 }
+        ],
+        hazards: [
+          // Ярус 1
+          { x: 220, y: 866, w: 220, h: 12, type: 'fire' },
+          { x: 560, y: 866, w: 230, h: 12, type: 'water' },
+          { x: 910, y: 866, w: 260, h: 12, type: 'poison' },
+          { x: 1285, y: 866, w: 155, h: 12, type: 'poison' },
+          // Ярус 2
+          { x: 1095, y: 658, w: 155, h: 12, type: 'water' },
+          { x: 600, y: 658, w: 226, h: 12, type: 'poison' },
+          { x: 292, y: 658, w: 70, h: 12, type: 'fire' },
+          { x: 368, y: 658, w: 70, h: 12, type: 'water' },
+          { x: 24, y: 658, w: 128, h: 12, type: 'poison' },
+          // Ярус 3
+          { x: 290, y: 450, w: 112, h: 12, type: 'water' },
+          { x: 1220, y: 450, w: 148, h: 12, type: 'fire' },
+          // Ярус 4
+          { x: 416, y: 228, w: 220, h: 14, type: 'poison' }
+        ],
+        patrolOrbs: [
+          { id: 'ORB0', x1: 1042, y1: 785, x2: 1042, y2: 855, r: 11, speed: 84, phase: 0.3 },
+          { id: 'ORB1', x1: 1110, y1: 598, x2: 1235, y2: 598, r: 13, speed: 108, phase: 0.2 },
+          { id: 'ORB2', x1: 714, y1: 526, x2: 714, y2: 636, r: 13, speed: 95, phase: 0.7 },
+          { id: 'ORB3', x1: 1294, y1: 315, x2: 1294, y2: 410, r: 12, speed: 92, phase: 0.0 },
+          { id: 'ORB4', x1: 446, y1: 78, x2: 446, y2: 182, r: 12, speed: 102, phase: 0.4 }
+        ],
+        plates: [
+          // P1 под водой — только Катара может спокойно стоять на ней, открывая мост Аангу!
+          { id: 'P1', x: 750, y: 876, w: 46, color: '#49b6ff', targets: ['B2a', 'B2b'] },
+          { id: 'P2', x: 1044, y: 766, w: 46, color: '#e6b85c', targets: ['G1'] },
+          { id: 'P3', x: 970, y: 668, w: 42, color: '#58d6ff', targets: ['G2'] },
+          { id: 'P4', x: 552, y: 668, w: 42, color: '#54e39f', targets: ['B3a', 'B3b'] },
+          { id: 'P_SHUTTER', x: 680, y: 396, w: 46, color: '#ff96e0', targets: ['BG1'] },
+          { id: 'P5', x: 1235, y: 228, w: 46, color: '#ffe38e', targets: ['LIFT2'] },
+          { id: 'P6', x: 285, y: 164, w: 42, color: '#f3ce78', targets: ['G4'] }
+        ],
+        levers: [
+          { id: 'L1', x: 505, y: 876, color: '#f29d38', initial: false, tier: 1, targets: ['B1a', 'B1b'] },
+          { id: 'L2', x: 1368, y: 808, color: '#e6b85c', initial: false, tier: 1, targets: ['G1'] },
+          { id: 'L3', x: 205, y: 668, color: '#ff9642', initial: false, tier: 2, targets: ['G3'] },
+          { id: 'L4', x: 250, y: 460, color: '#ffe38e', initial: false, tier: 3, targets: ['SRC1'] },
+          { id: 'L6', x: 1335, y: 228, color: '#ff96e0', initial: false, tier: 3, targets: ['BG1'] },
+          { id: 'L5', x: 980, y: 228, color: '#78e0ff', initial: false, tier: 3, targets: ['LIFT2'] }
+        ],
+        timedButtons: [
+          { id: 'TB1', x: 1300, y: 668, w: 42, color: '#58d6ff', targets: ['G2'] },
+          { id: 'TB2', x: 872, y: 668, w: 42, color: '#54e39f', targets: ['B3a', 'B3b'] },
+          { id: 'TB3', x: 468, y: 668, w: 42, color: '#ff9642', targets: ['G3'] },
+          { id: 'TB4', x: 695, y: 228, w: 42, color: '#f3ce78', targets: ['G4'] }
+        ],
+        gates: [
+          { id: 'G1', x: 1226, y: 766, w: 22, h: 110, color: '#e6b85c', condition: (s) => s.P2 || s.L2 },
+          { id: 'G2', x: 1030, y: 558, w: 22, h: 110, color: '#58d6ff', condition: (s) => s.TB1 || s.P3 },
+          { id: 'G3', x: 246, y: 558, w: 22, h: 110, color: '#ff9642', condition: (s) => s.TB3 || s.L3 },
+          { id: 'BG1', x: 670, y: 256, w: 20, h: 54, color: '#ff96e0', condition: (s) => s.P_SHUTTER || s.L6 },
+          { id: 'G4', x: 330, y: 64, w: 22, h: 100, color: '#f3ce78', condition: (s) => s.TB4 || s.P6 }
+        ],
+        bridges: [
+          { id: 'B1a', x: 230, y: 842, w: 85, h: 14, color: '#f29d38', condition: (s) => s.L1 },
+          { id: 'B1b', x: 355, y: 842, w: 80, h: 14, color: '#f29d38', condition: (s) => s.L1 },
+          { id: 'B2a', x: 570, y: 842, w: 85, h: 14, color: '#49b6ff', condition: (s) => s.P1 },
+          { id: 'B2b', x: 695, y: 824, w: 85, h: 14, color: '#49b6ff', condition: (s) => s.P1 },
+          { id: 'B3a', x: 612, y: 638, w: 80, h: 14, color: '#54e39f', condition: (s) => s.TB2 || s.P4 },
+          { id: 'B3b', x: 736, y: 620, w: 78, h: 14, color: '#54e39f', condition: (s) => s.TB2 || s.P4 }
+        ],
+        beamSources: [
+          { id: 'SRC1', x: 210, y: 395, angle: 0, condition: (s) => s.L4 },
+          { id: 'SRC2', x: 990, y: 96, angle: 180, condition: () => true }
+        ],
+        mirrors: [
+          { id: 'M1', x: 450, y: 395, initialAngle: 30, halfLen: 26, tier: 3 },
+          { id: 'M2', x: 510, y: 291, initialAngle: 60, halfLen: 26, tier: 3 },
+          { id: 'M3', x: 850, y: 291, initialAngle: 120, halfLen: 26, tier: 3 },
+          { id: 'M4', x: 910, y: 395, initialAngle: 120, halfLen: 26, tier: 3 },
+          { id: 'M5', x: 830, y: 96, initialAngle: 30, halfLen: 26, tier: 4 },
+          { id: 'M6', x: 784, y: 176, initialAngle: 60, halfLen: 26, tier: 4 }
+        ],
+        receivers: [
+          { id: 'R1', x: 1160, y: 395, color: '#ffcf5c', targets: ['LIFT1'] },
+          { id: 'R2', x: 970, y: 291, color: '#78e0ff', targets: ['LIFT2'] },
+          { id: 'R3', x: 660, y: 176, color: '#ffe38e', targets: ['LIFT3'] }
+        ],
+        lifts: [
+          { id: 'LIFT1', x: 1416, w: 124, h: 16, restY: 444, activeY: 228, color: '#ffcf5c', condition: (s) => s.R1 },
+          { id: 'LIFT2', x: 1036, w: 120, h: 16, restY: 444, activeY: 228, color: '#78e0ff', condition: (s) => (s.R2 && s.P5) || s.L5 },
+          { id: 'LIFT3', x: 478, w: 96, h: 16, restY: 212, activeY: 164, color: '#ffe38e', condition: (s) => s.R3 }
+        ],
+        doors: {
+          aang: { x: 95, y: 164, w: 50, h: 68, owner: 'aang' },
+          katara: { x: 195, y: 164, w: 50, h: 68, owner: 'katara' }
+        }
       }
-    ],
-
-    // Статичные каменные стены, перекрытия и ступени
-    solids: [
-      // Внешние границы
-      { x: 0, y: 0, w: 24, h: 900 },
-      { x: 1576, y: 0, w: 24, h: 900 },
-      { x: 0, y: 0, w: 1600, h: 24 },
-
-      // --- ЯРУС 1 (пол y = 876) ---
-      { x: 24, y: 876, w: 1552, h: 24 },
-      // Две узкие колонны в широком ядовитом рву Яруса 1
-      { x: 975, y: 842, w: 36, h: 34 },
-      { x: 1075, y: 824, w: 36, h: 52 },
-      // Верхняя площадка над ядовитым рвом для Плиты P2
-      { x: 990, y: 766, w: 108, h: 16 },
-      // Верхняя перемычка над Воротами G1
-      { x: 1226, y: 692, w: 22, h: 74 },
-      // Правая лестница Ярус 1 -> Ярус 2 (над ядовитой ямой!)
-      { x: 1320, y: 812, w: 96, h: 16 },
-      { x: 1468, y: 740, w: 108, h: 16 },
-
-      // --- ЯРУС 2 (пол y = 668, справа проём x=1444..1576) ---
-      { x: 24, y: 668, w: 1420, h: 24 },
-      // Узкие камни-ступеньки в рвах Яруса 2
-      { x: 1156, y: 636, w: 34, h: 32 },
-      { x: 350, y: 634, w: 30, h: 34 },
-      // Перемычки над Воротами G2 и G3
-      { x: 1030, y: 484, w: 22, h: 74 },
-      { x: 246, y: 484, w: 22, h: 74 },
-      // Левая лестница Ярус 2 -> Ярус 3 (над ядовитой ямой!)
-      { x: 132, y: 600, w: 86, h: 16 },
-      { x: 24, y: 532, w: 88, h: 16 },
-
-      // --- ЯРУС 3 (пол y = 460, слева проём x=24..158) ---
-      { x: 158, y: 460, w: 1418, h: 24 },
-      // Центральный камень для плиты оптического затвора P_SHUTTER и выхода к M2/M3
-      { x: 626, y: 400, w: 110, h: 16 },
-      // Площадки под зеркалами M2 и M3 (вне траекторий лучей)
-      { x: 498, y: 350, w: 88, h: 16 },
-      { x: 776, y: 350, w: 88, h: 16 },
-      // Узкий камень посреди огненного рва Яруса 3
-      { x: 1278, y: 432, w: 32, h: 28 },
-
-      // --- ЯРУС 4 (пол y = 228, шахты лифтов LIFT1 x=1404..1552 и LIFT2 x=1024..1168) ---
-      { x: 1552, y: 228, w: 24, h: 24 },
-      { x: 1168, y: 228, w: 236, h: 24 },
-      { x: 636, y: 228, w: 388, h: 24 },
-      // Алтарь для верхнего зеркала M5 (справа от траектории M5 -> M6)
-      { x: 812, y: 158, w: 84, h: 16 },
-      // Дно широкой ядовитой пропасти под LIFT3
-      { x: 412, y: 240, w: 228, h: 12 },
-      // Терраса Святилища с финальными дверями (y = 164)
-      { x: 24, y: 164, w: 392, h: 88 },
-      // Перемычка над финальными воротами G4
-      { x: 330, y: 24, w: 22, h: 40 }
-    ],
-
-    // Стихийные зоны (fire — безопасен Аангу, water — безопасна Катаре, poison — смертельна обоим)
-    hazards: [
-      // Ярус 1
-      { x: 220, y: 866, w: 220, h: 12, type: 'fire' },
-      { x: 560, y: 866, w: 230, h: 12, type: 'water' },
-      { x: 910, y: 866, w: 260, h: 12, type: 'poison' },
-      { x: 1285, y: 866, w: 155, h: 12, type: 'poison' },
-      // Ярус 2
-      { x: 1095, y: 658, w: 155, h: 12, type: 'water' },
-      { x: 600, y: 658, w: 226, h: 12, type: 'poison' },
-      { x: 292, y: 658, w: 70, h: 12, type: 'fire' },
-      { x: 368, y: 658, w: 70, h: 12, type: 'water' },
-      { x: 24, y: 658, w: 128, h: 12, type: 'poison' },
-      // Ярус 3
-      { x: 290, y: 450, w: 112, h: 12, type: 'water' },
-      { x: 1220, y: 450, w: 148, h: 12, type: 'fire' },
-      // Ярус 4
-      { x: 416, y: 228, w: 220, h: 14, type: 'poison' }
-    ],
-
-    // Патрульные стражи-сферы (опасны для обоих героев, скорость зависит от сложности)
-    patrolOrbs: [
-      { id: 'ORB1', x1: 1110, y1: 598, x2: 1235, y2: 598, r: 13, speed: 105, phase: 0.2 },
-      { id: 'ORB2', x1: 714, y1: 526, x2: 714, y2: 636, r: 13, speed: 92, phase: 0.7 },
-      { id: 'ORB3', x1: 1294, y1: 315, x2: 1294, y2: 410, r: 12, speed: 88, phase: 0.0 },
-      { id: 'ORB4', x1: 446, y1: 78, x2: 446, y2: 182, r: 12, speed: 98, phase: 0.4 }
-    ],
-
-    // Нажимные плиты (активны при удержании персонажем)
-    plates: [
-      { id: 'P1', x: 845, y: 876, w: 46, color: '#49b6ff', targets: ['B2a', 'B2b'] },
-      { id: 'P2', x: 1044, y: 766, w: 46, color: '#e6b85c', targets: ['G1'] },
-      { id: 'P3', x: 970, y: 668, w: 42, color: '#58d6ff', targets: ['G2'] },
-      { id: 'P4', x: 552, y: 668, w: 42, color: '#54e39f', targets: ['B3a', 'B3b'] },
-      { id: 'P_SHUTTER', x: 680, y: 400, w: 46, color: '#ff96e0', targets: ['BG1'] },
-      { id: 'P5', x: 1235, y: 228, w: 46, color: '#ffe38e', targets: ['LIFT2'] },
-      { id: 'P6', x: 285, y: 164, w: 42, color: '#f3ce78', targets: ['G4'] }
-    ],
-
-    // Рычаги (переключение по S / ↓, фиксация состояния)
-    levers: [
-      { id: 'L1', x: 505, y: 876, color: '#f29d38', initial: false, tier: 1, targets: ['B1a', 'B1b'] },
-      { id: 'L2', x: 1368, y: 812, color: '#e6b85c', initial: false, tier: 1, targets: ['G1'] },
-      { id: 'L3', x: 205, y: 668, color: '#ff9642', initial: false, tier: 2, targets: ['G3'] },
-      { id: 'L4', x: 250, y: 460, color: '#ffe38e', initial: false, tier: 3, targets: ['SRC1'] },
-      { id: 'L6', x: 1335, y: 228, color: '#ff96e0', initial: false, tier: 3, targets: ['BG1'] },
-      { id: 'L5', x: 980, y: 228, color: '#78e0ff', initial: false, tier: 3, targets: ['LIFT2'] }
-    ],
-
-    // Временные кнопки (длительность из CONFIG.DIFFICULTIES)
-    timedButtons: [
-      { id: 'TB1', x: 1300, y: 668, w: 42, color: '#58d6ff', targets: ['G2'] },
-      { id: 'TB2', x: 872, y: 668, w: 42, color: '#54e39f', targets: ['B3a', 'B3b'] },
-      { id: 'TB3', x: 468, y: 668, w: 42, color: '#ff9642', targets: ['G3'] },
-      { id: 'TB4', x: 695, y: 228, w: 42, color: '#f3ce78', targets: ['G4'] }
-    ],
-
-    // Ворота и оптический затвор BG1
-    gates: [
-      { id: 'G1', x: 1226, y: 766, w: 22, h: 110, color: '#e6b85c', condition: (s) => s.P2 || s.L2 },
-      { id: 'G2', x: 1030, y: 558, w: 22, h: 110, color: '#58d6ff', condition: (s) => s.TB1 || s.P3 },
-      { id: 'G3', x: 246, y: 558, w: 22, h: 110, color: '#ff9642', condition: (s) => s.TB3 || s.L3 },
-      { id: 'BG1', x: 670, y: 256, w: 20, h: 54, color: '#ff96e0', condition: (s) => s.P_SHUTTER || s.L6 },
-      { id: 'G4', x: 330, y: 64, w: 22, h: 100, color: '#f3ce78', condition: (s) => s.TB4 || s.P6 }
-    ],
-
-    // Разделённые выдвижные мосты (требуют точных прыжков)
-    bridges: [
-      { id: 'B1a', x: 230, y: 842, w: 85, h: 14, color: '#f29d38', condition: (s) => s.L1 },
-      { id: 'B1b', x: 355, y: 842, w: 80, h: 14, color: '#f29d38', condition: (s) => s.L1 },
-      { id: 'B2a', x: 570, y: 842, w: 85, h: 14, color: '#49b6ff', condition: (s) => s.P1 },
-      { id: 'B2b', x: 695, y: 824, w: 85, h: 14, color: '#49b6ff', condition: (s) => s.P1 },
-      { id: 'B3a', x: 612, y: 638, w: 80, h: 14, color: '#54e39f', condition: (s) => s.TB2 || s.P4 },
-      { id: 'B3b', x: 736, y: 620, w: 78, h: 14, color: '#54e39f', condition: (s) => s.TB2 || s.P4 }
-    ],
-
-    // Источники световых лучей
-    beamSources: [
-      { id: 'SRC1', x: 210, y: 395, angle: 0, condition: (s) => s.L4 },
-      { id: 'SRC2', x: 990, y: 96, angle: 180, condition: () => true }
-    ],
-
-    // 6 поворотных зеркал (все целевые углы кратны 30° — 100% точность на шагах 15° и 10°!)
-    // Ярус 3: M1(150°) -> M2(150°) -> [через затвор BG1] -> M3(30°) -> M4(30° -> R1 | 0° -> R2)
-    // Ярус 4: SRC2(180°) -> M5(150°) -> M6(150°) -> R3
-    mirrors: [
-      { id: 'M1', x: 450, y: 395, initialAngle: 30, halfLen: 26, tier: 3 },
-      { id: 'M2', x: 510, y: 291, initialAngle: 60, halfLen: 26, tier: 3 },
-      { id: 'M3', x: 850, y: 291, initialAngle: 120, halfLen: 26, tier: 3 },
-      { id: 'M4', x: 910, y: 395, initialAngle: 120, halfLen: 26, tier: 3 },
-      { id: 'M5', x: 830, y: 96, initialAngle: 30, halfLen: 26, tier: 4 },
-      { id: 'M6', x: 784, y: 176, initialAngle: 60, halfLen: 26, tier: 4 }
-    ],
-
-    // Кристаллы-приёмники лучей
-    receivers: [
-      { id: 'R1', x: 1160, y: 395, color: '#ffcf5c', targets: ['LIFT1'] },
-      { id: 'R2', x: 970, y: 291, color: '#78e0ff', targets: ['LIFT2'] },
-      { id: 'R3', x: 660, y: 176, color: '#ffe38e', targets: ['LIFT3'] }
-    ],
-
-    // Взлетающие платформы (плавно поднимаются и переносят персонажей)
-    lifts: [
-      { id: 'LIFT1', x: 1416, w: 124, h: 16, restY: 444, activeY: 228, color: '#ffcf5c', condition: (s) => s.R1 },
-      { id: 'LIFT2', x: 1036, w: 120, h: 16, restY: 444, activeY: 228, color: '#78e0ff', condition: (s) => (s.R2 && s.P5) || s.L5 },
-      { id: 'LIFT3', x: 478, w: 96, h: 16, restY: 212, activeY: 164, color: '#ffe38e', condition: (s) => s.R3 }
-    ],
-
-    // Финальные двери на Ярусе 4
-    doors: {
-      aang: { x: 95, y: 164, w: 50, h: 68, owner: 'aang' },
-      katara: { x: 195, y: 164, w: 50, h: 68, owner: 'katara' }
-    }
+    ]
   };
+
+  /* =========================================================================
+     МОДУЛЬ 3.5: MEMES_2026 — 20 актуальных мемов 2026 года при смерти (3 сек)
+     ========================================================================= */
+  const MEMES_2026 = (() => {
+    const items = [
+      {
+        tag: '6-7 · SIX SEVEN',
+        bg: 'radial-gradient(circle at 50% 45%, #3d1b6e 0%, #11071f 85%)',
+        top: 'ТВОЙ ПРЫЖОК БЫЛ НА',
+        bottom: 'СИКС-СЕВЕН (6–7) 🤷‍♂️',
+        svg: `<svg viewBox="0 0 420 260"><rect width="420" height="260" rx="28" fill="#1e0b36" stroke="#c084fc" stroke-width="6"/><text x="210" y="155" text-anchor="middle" font-family="Impact,sans-serif" font-size="136" fill="#facc15" stroke="#000" stroke-width="8">6 - 7</text><text x="72" y="218" font-size="56">🤲</text><text x="300" y="218" font-size="56">🤲</text><text x="210" y="232" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="22" fill="#e9d5ff">DOOT DOOT · БРЕЙНРОТ ГОДА</text></svg>`
+      },
+      {
+        tag: 'МОЖНО, А ЗАЧЕМ?',
+        bg: 'radial-gradient(circle at 50% 45%, #3a3f47 0%, #14171c 85%)',
+        top: 'ПЕРЕПРЫГНУТЬ ЭТОТ РОВ? МОЖНО...',
+        bottom: 'А ЗАЧЕМ?',
+        svg: `<svg viewBox="0 0 420 260"><rect width="420" height="260" rx="28" fill="#232830" stroke="#94a3b8" stroke-width="6"/><circle cx="210" cy="108" r="56" fill="#f5cfa8" stroke="#111" stroke-width="5"/><rect x="148" y="160" width="124" height="72" rx="18" fill="#1e293b" stroke="#64748b" stroke-width="4"/><path d="M188 100 Q210 92 232 100" stroke="#111" stroke-width="5" fill="none"/><circle cx="192" cy="112" r="5" fill="#111"/><circle cx="228" cy="112" r="5" fill="#111"/><path d="M192 135 Q210 130 228 135" stroke="#111" stroke-width="5" fill="none"/><text x="322" y="96" font-size="58">🤨</text></svg>`
+      },
+      {
+        tag: 'ВОЗДУХАН 2026',
+        bg: 'radial-gradient(circle at 50% 45%, #0c4a6e 0%, #071b2b 85%)',
+        top: 'ОБЕЩАЛ ПРОЙТИ БЕЗ СМЕРТЕЙ',
+        bottom: 'ТИПИЧНЫЙ ВОЗДУХАН 💨',
+        svg: `<svg viewBox="0 0 420 260"><rect width="420" height="260" rx="28" fill="#0b2d45" stroke="#38bdf8" stroke-width="6"/><rect x="180" y="176" width="60" height="62" rx="14" fill="#334155"/><circle cx="210" cy="112" r="68" fill="#0f172a" stroke="#7dd3fc" stroke-width="7"/><path d="M210 112 C202 68 232 56 238 88 C242 106 220 112 210 112 Z" fill="#38bdf8"/><path d="M210 112 C254 104 266 134 234 140 C216 144 210 122 210 112 Z" fill="#7dd3fc"/><path d="M210 112 C218 156 188 168 182 136 C178 118 200 112 210 112 Z" fill="#38bdf8"/><path d="M210 112 C166 120 154 90 186 84 C204 80 210 102 210 112 Z" fill="#7dd3fc"/><circle cx="210" cy="112" r="14" fill="#e0f2fe"/><text x="330" y="96" font-size="48">💨</text></svg>`
+      },
+      {
+        tag: 'ЧЕРЕМША · ВСЕЛЕННАЯ',
+        bg: 'radial-gradient(circle at 50% 45%, #3f4d20 0%, #171c0b 85%)',
+        top: 'ЭТО НЕ БАГ И НЕ ОШИБКА',
+        bottom: 'ЭТО ЧЕРЕМША 2026 🦁🐰',
+        svg: `<svg viewBox="0 0 420 260"><rect width="420" height="260" rx="28" fill="#2b3516" stroke="#bef264" stroke-width="6"/><ellipse cx="176" cy="54" rx="16" ry="44" fill="#d9c39e" stroke="#362815" stroke-width="4"/><ellipse cx="244" cy="54" rx="16" ry="44" fill="#d9c39e" stroke="#362815" stroke-width="4"/><circle cx="210" cy="138" r="68" fill="#b45309" stroke="#fef08a" stroke-width="5"/><circle cx="210" cy="138" r="46" fill="#fde68a"/><circle cx="192" cy="130" r="6" fill="#111"/><circle cx="228" cy="130" r="6" fill="#111"/><polygon points="210,140 202,150 218,150" fill="#991b1b"/><text x="210" y="236" text-anchor="middle" font-family="serif" font-weight="900" font-size="24" fill="#ecfccb">СОВЕТСКИЙ АБСУРД · СЁМГА · БРДЫЩ</text></svg>`
+      },
+      {
+        tag: 'TOXI$ · ВОЗЬМИ ТЕЛЕФОН',
+        bg: 'radial-gradient(circle at 50% 45%, #7c2d12 0%, #1c0904 85%)',
+        top: 'АЛЛО, ЭТО ЧЕКПОИНТ?',
+        bottom: 'ВОЗЬМИ ТЕЛЕФОН, ДЕТКА 📱😎',
+        svg: `<svg viewBox="0 0 420 260"><rect width="420" height="260" rx="28" fill="#301007" stroke="#fb923c" stroke-width="6"/><rect x="150" y="34" width="120" height="192" rx="22" fill="#111827" stroke="#fb923c" stroke-width="5"/><rect x="164" y="54" width="92" height="142" rx="10" fill="#1e293b"/><text x="210" y="114" text-anchor="middle" font-size="48">😎</text><text x="210" y="158" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="14" fill="#4ade80">ВХОДЯЩИЙ: TOXI$</text><circle cx="190" cy="182" r="10" fill="#22c55e"/><circle cx="230" cy="182" r="10" fill="#ef4444"/><text x="86" y="140" font-size="54">📞</text><text x="314" y="140" font-size="54">🕶️</text></svg>`
+      },
+      {
+        tag: 'ГАНВЕСТ · ФА ВАТАФА',
+        bg: 'radial-gradient(circle at 50% 45%, #3b0764 0%, #09030f 85%)',
+        top: 'КОГДА НАЖАЛ НЕ ТУ КЛАВИШУ',
+        bottom: 'ФА ВАТАФА ПЕПЕ ШНЕЙНЕ 🦇',
+        svg: `<svg viewBox="0 0 420 260"><rect width="420" height="260" rx="28" fill="#170626" stroke="#e879f9" stroke-width="6"/><text x="210" y="110" text-anchor="middle" font-size="78">🦇</text><text x="210" y="176" text-anchor="middle" font-family="Impact,sans-serif" font-size="38" fill="#f5d0fe" stroke="#000" stroke-width="3">ПЕПЕ ШНЕЙНЕ</text><text x="210" y="218" text-anchor="middle" font-family="monospace" font-weight="800" font-size="18" fill="#c084fc">ГОТИЧЕСКИЙ РЕЖИМ АКТИВИРОВАН</text></svg>`
+      },
+      {
+        tag: 'РУМПЕЛЬШТИЛЬЦХЕН НА КАБЛУКАХ',
+        bg: 'radial-gradient(circle at 50% 45%, #831843 0%, #1f0511 85%)',
+        top: 'ПАТРУЛЬНЫЙ СТРАЖ НА ЦЫПОЧКАХ',
+        bottom: 'ТИХО ПОДБИРАЕТСЯ НА КАБЛУКАХ 👠',
+        svg: `<svg viewBox="0 0 420 260"><rect width="420" height="260" rx="28" fill="#36091e" stroke="#f472b6" stroke-width="6"/><text x="145" y="155" font-size="94">👠</text><text x="235" y="155" font-size="94">👠</text><text x="210" y="220" text-anchor="middle" font-family="Impact,sans-serif" font-size="26" fill="#fbcfe8">TIP TOE WING IN MY JAWWDINZ</text></svg>`
+      },
+      {
+        tag: 'ОБЕЗЬЯНКА ПАНЧ · 2026',
+        bg: 'radial-gradient(circle at 50% 45%, #4a3728 0%, #19110b 85%)',
+        top: 'НАПАРНИК УШЁЛ НА ЯРУС ВЫШЕ',
+        bottom: 'А ТЫ СИДИШЬ С ПЛЮШЕВЫМ ДРУГОМ 🐒🧸',
+        svg: `<svg viewBox="0 0 420 260"><rect width="420" height="260" rx="28" fill="#2c2017" stroke="#f59e0b" stroke-width="6"/><text x="165" y="158" text-anchor="middle" font-size="92">🐒</text><text x="260" y="164" text-anchor="middle" font-size="82">🧸</text><text x="210" y="224" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="20" fill="#fde68a">ОБНИМИ ПЛЮШЕВОГО ОРАНГУТАНА</text></svg>`
+      },
+      {
+        tag: 'ОНИ ЧТО-ТО ДОБАВЛЯЮТ',
+        bg: 'radial-gradient(circle at 50% 45%, #115e59 0%, #061f1e 85%)',
+        top: 'НЕ ПЕЙ ЭТУ ВОДУ В ХРАМЕ',
+        bottom: 'ОНИ ТУДА ЧТО-ТО ДОБАВЛЯЮТ 👀',
+        svg: `<svg viewBox="0 0 420 260"><rect width="420" height="260" rx="28" fill="#0b312f" stroke="#2dd4bf" stroke-width="6"/><text x="210" y="138" text-anchor="middle" font-size="96">👀</text><text x="108" y="148" font-size="52">🧪</text><text x="312" y="148" font-size="52">💧</text><text x="210" y="218" text-anchor="middle" font-family="monospace" font-weight="900" font-size="22" fill="#99f6e4">СИТИ-17 · ТЕОРИЯ ЗАГОВОРА 2026</text></svg>`
+      },
+      {
+        tag: 'КОЛЛЕГИ, ПОСЛЕ РАССТРЕЛА',
+        bg: 'radial-gradient(circle at 50% 45%, #374151 0%, #111827 85%)',
+        top: 'ДЕДЛАЙН ПРОХОЖДЕНИЯ ГОРИТ?',
+        bottom: 'КОЛЛЕГИ, ДАВАЙТЕ ПОСЛЕ РАССТРЕЛА 📋',
+        svg: `<svg viewBox="0 0 420 260"><rect width="420" height="260" rx="28" fill="#1f2937" stroke="#9ca3af" stroke-width="6"/><rect x="115" y="34" width="190" height="186" rx="14" fill="#f8fafc" stroke="#334155" stroke-width="5"/><rect x="170" y="22" width="80" height="24" rx="6" fill="#64748b"/><text x="210" y="96" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="20" fill="#0f172a">РАБОЧИЙ ЧАТ</text><text x="210" y="132" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="16" fill="#dc2626">1. Чекпоинт</text><text x="210" y="160" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="16" fill="#334155">2. Ипотека</text><text x="210" y="188" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="16" fill="#334155">3. Созвон в 10:00</text></svg>`
+      },
+      {
+        tag: '2026 — ЭТО НОВЫЙ 2016',
+        bg: 'radial-gradient(circle at 50% 45%, #701a75 0%, #1e1b4b 85%)',
+        top: 'ВЕРНИТЕ МОЙ 2016-Й',
+        bottom: 'ТАМ ПЛАТФОРМЕРЫ БЫЛИ ДОБРЕЕ 📷✨',
+        svg: `<svg viewBox="0 0 420 260"><rect width="420" height="260" rx="28" fill="#311042" stroke="#f0abfc" stroke-width="6"/><text x="210" y="122" text-anchor="middle" font-family="Impact,sans-serif" font-size="76" fill="#38bdf8" stroke="#000" stroke-width="5">2016 ⇄ 2026</text><text x="210" y="198" text-anchor="middle" font-size="58">📷 💿 ✨</text></svg>`
+      },
+      {
+        tag: 'ПИНГВИН-НИГИЛИСТ · В ГОРЫ',
+        bg: 'radial-gradient(circle at 50% 45%, #1e3a5f 0%, #09131f 85%)',
+        top: 'ВСЕ ИДУТ К ФИНАЛЬНЫМ ДВЕРЯМ...',
+        bottom: 'А Я ИДУ В ЯДОВИТУЮ ЖИЖУ 🐧🏔',
+        svg: `<svg viewBox="0 0 420 260"><rect width="420" height="260" rx="28" fill="#0f2540" stroke="#93c5fd" stroke-width="6"/><polygon points="60,220 175,62 290,220" fill="#334155"/><polygon points="180,220 285,84 380,220" fill="#475569"/><polygon points="175,62 146,102 204,102" fill="#f8fafc"/><text x="210" y="206" text-anchor="middle" font-size="78">🐧</text><text x="330" y="76" font-size="34" fill="#cbd5e1">70 км...</text></svg>`
+      },
+      {
+        tag: 'ЕНОТ ДЖИМОТИ НА ДИВАНЕ',
+        bg: 'radial-gradient(circle at 50% 45%, #5b3b24 0%, #1d120a 85%)',
+        top: 'ЭТОТ УРОВЕНЬ СЛИШКОМ СЛОЖНЫЙ',
+        bottom: 'БУДЬ КАК ЕНОТ ДЖИМОТИ 🦝🛋',
+        svg: `<svg viewBox="0 0 420 260"><rect width="420" height="260" rx="28" fill="#332013" stroke="#fdba74" stroke-width="6"/><rect x="75" y="138" width="270" height="72" rx="18" fill="#9a3412" stroke="#fed7aa" stroke-width="4"/><rect x="95" y="106" width="230" height="44" rx="14" fill="#c2410c"/><text x="210" y="162" text-anchor="middle" font-size="88">🦝</text><text x="210" y="238" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="20" fill="#ffedd5">JIMOTHY MODE: ГОРИЗОНТАЛЬНЫЙ ЧИЛЛ</text></svg>`
+      },
+      {
+        tag: 'НЕЙРОСЛОП · ДРЫСЯСИСЯ',
+        bg: 'radial-gradient(circle at 50% 45%, #581c87 0%, #190529 85%)',
+        top: 'НЕЙРОСЕТЬ СГЕНЕРИРОВАЛА ТВОЙ ПРЫЖОК',
+        bottom: 'ПОЛУЧИЛАСЬ ДРЫСЯСИСЯ 🟣😭',
+        svg: `<svg viewBox="0 0 420 260"><rect width="420" height="260" rx="28" fill="#2b0c45" stroke="#d8b4fe" stroke-width="6"/><ellipse cx="210" cy="136" rx="88" ry="68" fill="#a855f7" stroke="#f5d0fe" stroke-width="5"/><circle cx="178" cy="122" r="14" fill="#fff"/><circle cx="242" cy="122" r="14" fill="#fff"/><circle cx="180" cy="126" r="7" fill="#111"/><circle cx="240" cy="126" r="7" fill="#111"/><path d="M180 166 Q210 144 240 166" stroke="#111" stroke-width="6" fill="none"/><text x="150" y="164" font-size="34">💧</text><text x="255" y="164" font-size="34">💧</text></svg>`
+      },
+      {
+        tag: 'SHARMAINE THE ORANGE',
+        bg: 'radial-gradient(circle at 50% 45%, #9a3412 0%, #2b0d03 85%)',
+        top: 'ЭТО НЕ ПРОСТО ОГНЕННЫЙ РОВ',
+        bottom: 'ЕГО ОФИЦИАЛЬНО ЗОВУТ ШАРМЕЙН 🍊🎩',
+        svg: `<svg viewBox="0 0 420 260"><rect width="420" height="260" rx="28" fill="#431407" stroke="#fb923c" stroke-width="6"/><text x="210" y="168" text-anchor="middle" font-size="110">🍊</text><text x="210" y="84" text-anchor="middle" font-size="68">🎩</text><text x="210" y="232" text-anchor="middle" font-family="serif" font-weight="900" font-size="22" fill="#fed7aa">«ПОЖАЛУЙСТА, ЗОВИТЕ МЕНЯ SHARMAINE»</text></svg>`
+      },
+      {
+        tag: 'APPROACHING DOOM SAXOPHONES',
+        bg: 'radial-gradient(circle at 50% 45%, #7f1d1d 0%, #1c0505 85%)',
+        top: 'ДО ЗАКРЫТИЯ ВОРОТ 0.2 СЕКУНДЫ',
+        bottom: '*ТРЕВОЖНЫЙ САКСОФОН* 🎷💀',
+        svg: `<svg viewBox="0 0 420 260"><rect width="420" height="260" rx="28" fill="#3b0808" stroke="#f87171" stroke-width="6"/><text x="150" y="162" text-anchor="middle" font-size="96">🎷</text><text x="276" y="162" text-anchor="middle" font-size="92">💀</text><text x="210" y="226" text-anchor="middle" font-family="Impact,sans-serif" font-size="26" fill="#fecaca">ТУУУ-ДУУУУУ-ДУУУУУУУ</text></svg>`
+      },
+      {
+        tag: 'GUCCI MORTY · +1000 АУРЫ',
+        bg: 'radial-gradient(circle at 50% 45%, #14532d 0%, #061c10 85%)',
+        top: 'ПОГИБ НА РОВНОМ МЕСТЕ',
+        bottom: 'НО ЗАТО С АУРОЙ ГУЧЧИ МОРТИ 🧥✨',
+        svg: `<svg viewBox="0 0 420 260"><rect width="420" height="260" rx="28" fill="#092917" stroke="#4ade80" stroke-width="6"/><rect x="130" y="148" width="160" height="86" rx="18" fill="#15803d" stroke="#facc15" stroke-width="5"/><rect x="198" y="148" width="24" height="86" fill="#dc2626"/><circle cx="210" cy="96" r="46" fill="#fde68a" stroke="#111" stroke-width="4"/><rect x="174" y="82" width="32" height="18" rx="4" fill="#000"/><rect x="214" y="82" width="32" height="18" rx="4" fill="#000"/><line x1="206" y1="90" x2="214" y2="90" stroke="#000" stroke-width="4"/><text x="320" y="84" font-size="44">✨</text><text x="72" y="84" font-size="44">💎</text></svg>`
+      },
+      {
+        tag: 'SPONGEBOB HANDCUFFS',
+        bg: 'radial-gradient(circle at 50% 45%, #854d0e 0%, #241403 85%)',
+        top: 'ЛОВУШКА БЫЛА БЕЗВЫХОДНОЙ?',
+        bottom: 'ПРОСТО ВЫСКОЛЬЗНУЛ НА ЧЕКПОИНТ 🧽⛓',
+        svg: `<svg viewBox="0 0 420 260"><rect width="420" height="260" rx="28" fill="#3d2305" stroke="#fde047" stroke-width="6"/><text x="155" y="158" text-anchor="middle" font-size="92">🧽</text><text x="272" y="158" text-anchor="middle" font-size="88">⛓️</text><text x="210" y="226" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="22" fill="#fef08a">ВЫШЕЛ ИЗ СИТУАЦИИ ЗА 0.1 СЕК</text></svg>`
+      },
+      {
+        tag: 'Я ТЕБЯ МОГНУ · 2026',
+        bg: 'radial-gradient(circle at 50% 45%, #1e293b 0%, #090d14 85%)',
+        top: '«ЩА ПОКАЖУ КАК НАДО ПРЫГАТЬ»',
+        bottom: '*МОГНУЛ И УПАЛ В ЛАВУ* 🗿🔥',
+        svg: `<svg viewBox="0 0 420 260"><rect width="420" height="260" rx="28" fill="#111827" stroke="#60a5fa" stroke-width="6"/><text x="172" y="168" text-anchor="middle" font-size="108">🗿</text><text x="278" y="168" text-anchor="middle" font-size="84">🔥</text><text x="210" y="228" text-anchor="middle" font-family="Impact,sans-serif" font-size="26" fill="#93c5fd">MOGGED BY GRAVITY</text></svg>`
+      },
+      {
+        tag: 'БУРМАЛДА 2026',
+        bg: 'radial-gradient(circle at 50% 45%, #991b1b 0%, #260707 85%)',
+        top: 'ЧТО ПРОИЗОШЛО НА ЭТОМ ПРЫЖКЕ?',
+        bottom: 'ПОЛНАЯ БУРМАЛДА 🎰💥',
+        svg: `<svg viewBox="0 0 420 260"><rect width="420" height="260" rx="28" fill="#450a0a" stroke="#facc15" stroke-width="6"/><text x="148" y="156" text-anchor="middle" font-size="94">🎰</text><text x="272" y="156" text-anchor="middle" font-size="94">💥</text><text x="210" y="226" text-anchor="middle" font-family="Impact,sans-serif" font-size="30" fill="#fde047">ДЖЕКПОТ НЕУДАЧИ</text></svg>`
+      }
+    ];
+
+    let deck = [];
+    let hideTimeout = null;
+
+    function nextMeme() {
+      if (deck.length === 0) {
+        deck = items.map((_, i) => i);
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+      }
+      const idx = deck.pop();
+      return { meme: items[idx], index: idx + 1 };
+    }
+
+    function show(victimKind) {
+      const overlay = document.getElementById('memeOverlay');
+      const stage = document.getElementById('memeStage');
+      if (!overlay || !stage) return;
+
+      const { meme, index } = nextMeme();
+      stage.style.background = meme.bg;
+      document.getElementById('memeYearBadge').textContent = `МЕМ 2026 · #${index}/20`;
+      document.getElementById('memeVictimBadge').textContent =
+        victimKind === 'aang' ? '🌪 Аанг выбыл...' : '💧 Катара выбыла...';
+      document.getElementById('memeTopText').textContent = meme.top;
+      document.getElementById('memeArtWrap').innerHTML = meme.svg;
+      document.getElementById('memeBottomText').textContent = meme.bottom;
+      document.getElementById('memeSubtag').textContent = meme.tag;
+
+      // Перезапуск 3-секундной CSS-анимации затухания
+      overlay.classList.remove('active');
+      void overlay.offsetWidth;
+      overlay.classList.add('active');
+
+      if (hideTimeout) clearTimeout(hideTimeout);
+      hideTimeout = setTimeout(() => {
+        overlay.classList.remove('active');
+      }, 3050);
+    }
+
+    function hide() {
+      const overlay = document.getElementById('memeOverlay');
+      if (overlay) overlay.classList.remove('active');
+      if (hideTimeout) clearTimeout(hideTimeout);
+    }
+
+    return { show, hide, count: () => items.length };
+  })();
 
   /* =========================================================================
      МОДУЛЬ 4: TESTS_DATA — 10 вопросов, матрицы 4x4 и зодиак 12x12 (fallback)
@@ -2296,6 +2793,9 @@
     let mode = 'menu'; // 'menu' | 'playing' | 'paused' | 'victory_wait' | 'quiz'
     let difficulty = CONFIG.DIFFICULTIES.normal;
 
+    let currentLevelIdx = 0;
+    let LV = LEVEL_DATA.levels[0];
+
     let elapsedRunTime = 0;
     let attempts = 1;
     let worldTime = 0;
@@ -2323,10 +2823,11 @@
       bgCanvas.width = CONFIG.WIDTH;
       bgCanvas.height = CONFIG.HEIGHT;
       const bctx = bgCanvas.getContext('2d');
+      const th = LV.theme || CONFIG.PALETTE;
 
       const grad = bctx.createLinearGradient(0, 0, 0, CONFIG.HEIGHT);
-      grad.addColorStop(0, CONFIG.PALETTE.bgTop);
-      grad.addColorStop(1, CONFIG.PALETTE.bgBottom);
+      grad.addColorStop(0, th.bgTop || CONFIG.PALETTE.bgTop);
+      grad.addColorStop(1, th.bgBottom || CONFIG.PALETTE.bgBottom);
       bctx.fillStyle = grad;
       bctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
 
@@ -2352,7 +2853,7 @@
       }
 
       // Декоративные арки древнего храма на заднем плане (низкий контраст)
-      bctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+      bctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
       const archPositions = [
         { x: 140, y: 740 }, { x: 640, y: 740 }, { x: 1120, y: 740 },
         { x: 340, y: 530 }, { x: 860, y: 530 }, { x: 1300, y: 530 },
@@ -2370,10 +2871,17 @@
 
       // Подписи ярусов
       bctx.font = '700 13px "Segoe UI", sans-serif';
-      bctx.fillStyle = 'rgba(224, 179, 84, 0.32)';
-      LEVEL_DATA.tierLabels.forEach(lbl => {
+      bctx.fillStyle = th.labelColor || 'rgba(224, 179, 84, 0.32)';
+      LV.tierLabels.forEach(lbl => {
         bctx.fillText(lbl.text, lbl.x, lbl.y);
       });
+    }
+
+    function loadLevel(idx) {
+      currentLevelIdx = Math.max(0, Math.min(LEVEL_DATA.levels.length - 1, idx));
+      LV = LEVEL_DATA.levels[currentLevelIdx];
+      buildStaticBackdrop();
+      resetLevel(false, true);
     }
 
     function createPlayer(kind, spawn) {
@@ -2398,7 +2906,7 @@
 
     function initCheckpoints() {
       activeCheckpointIdx = -1;
-      checkpointsState = LEVEL_DATA.checkpoints.map(() => ({
+      checkpointsState = LV.checkpoints.map(() => ({
         aangTouched: false,
         kataraTouched: false,
         activated: false
@@ -2423,9 +2931,9 @@
       orbTime = 0;
       particles = [];
 
-      const activeCp = activeCheckpointIdx >= 0 ? LEVEL_DATA.checkpoints[activeCheckpointIdx] : null;
-      const spawnA = activeCp ? activeCp.spawnAang : LEVEL_DATA.spawns.aang;
-      const spawnK = activeCp ? activeCp.spawnKatara : LEVEL_DATA.spawns.katara;
+      const activeCp = activeCheckpointIdx >= 0 ? LV.checkpoints[activeCheckpointIdx] : null;
+      const spawnA = activeCp ? activeCp.spawnAang : LV.spawns.aang;
+      const spawnK = activeCp ? activeCp.spawnKatara : LV.spawns.katara;
 
       players = {
         aang: createPlayer('aang', spawnA),
@@ -2447,28 +2955,28 @@
 
       const keepSet = new Set(activeCp ? activeCp.keepLevers : []);
 
-      LEVEL_DATA.plates.forEach(p => { state.plates[p.id] = false; });
-      LEVEL_DATA.levers.forEach(l => {
+      LV.plates.forEach(p => { state.plates[p.id] = false; });
+      LV.levers.forEach(l => {
         state.levers[l.id] = keepSet.has(l.id) ? true : !!l.initial;
       });
-      LEVEL_DATA.timedButtons.forEach(tb => {
+      LV.timedButtons.forEach(tb => {
         state.timed[tb.id] = 0;
         state.timedTickAccum[tb.id] = 0;
       });
-      LEVEL_DATA.mirrors.forEach(m => { state.mirrors[m.id] = m.initialAngle; });
-      LEVEL_DATA.receivers.forEach(r => {
+      LV.mirrors.forEach(m => { state.mirrors[m.id] = m.initialAngle; });
+      LV.receivers.forEach(r => {
         state.receivers[r.id] = false;
         state.prevReceivers[r.id] = false;
       });
 
       const initSig = getSignalMap();
-      LEVEL_DATA.gates.forEach(g => {
+      LV.gates.forEach(g => {
         state.gates[g.id] = g.condition(initSig) ? 1 : 0;
       });
-      LEVEL_DATA.bridges.forEach(b => {
+      LV.bridges.forEach(b => {
         state.bridges[b.id] = !!b.condition(initSig);
       });
-      LEVEL_DATA.lifts.forEach(lf => {
+      LV.lifts.forEach(lf => {
         const isUp = !!lf.condition(initSig);
         const startY = isUp ? lf.activeY : lf.restY;
         state.lifts[lf.id] = { y: startY, prevY: startY, active: isUp };
@@ -2480,18 +2988,18 @@
 
     function getSignalMap() {
       const s = {};
-      LEVEL_DATA.plates.forEach(p => { s[p.id] = !!state.plates[p.id]; });
-      LEVEL_DATA.levers.forEach(l => { s[l.id] = !!state.levers[l.id]; });
-      LEVEL_DATA.timedButtons.forEach(tb => { s[tb.id] = state.timed[tb.id] > 0; });
-      LEVEL_DATA.receivers.forEach(r => { s[r.id] = !!state.receivers[r.id]; });
+      LV.plates.forEach(p => { s[p.id] = !!state.plates[p.id]; });
+      LV.levers.forEach(l => { s[l.id] = !!state.levers[l.id]; });
+      LV.timedButtons.forEach(tb => { s[tb.id] = state.timed[tb.id] > 0; });
+      LV.receivers.forEach(r => { s[r.id] = !!state.receivers[r.id]; });
       return s;
     }
 
     function getActiveSolidRects() {
-      const list = LEVEL_DATA.solids.slice();
+      const list = LV.solids.slice();
 
       // Ворота, пока не полностью открыты (сдвигаются вверх)
-      LEVEL_DATA.gates.forEach(g => {
+      LV.gates.forEach(g => {
         const openRatio = state.gates[g.id];
         if (openRatio < 0.96) {
           const curH = g.h * (1 - openRatio);
@@ -2500,14 +3008,14 @@
       });
 
       // Активные мосты
-      LEVEL_DATA.bridges.forEach(b => {
+      LV.bridges.forEach(b => {
         if (state.bridges[b.id]) {
           list.push({ x: b.x, y: b.y, w: b.w, h: b.h, isBridge: true, id: b.id });
         }
       });
 
       // Взлетающие платформы
-      LEVEL_DATA.lifts.forEach(lf => {
+      LV.lifts.forEach(lf => {
         const cur = state.lifts[lf.id];
         list.push({ x: lf.x, y: cur.y, w: lf.w, h: lf.h, isLift: true, id: lf.id });
       });
@@ -2582,11 +3090,11 @@
       const sig = getSignalMap();
       const solids = getActiveSolidRects();
       const hitReceivers = {};
-      LEVEL_DATA.receivers.forEach(r => { hitReceivers[r.id] = false; });
+      LV.receivers.forEach(r => { hitReceivers[r.id] = false; });
 
       beams = [];
 
-      LEVEL_DATA.beamSources.forEach(src => {
+      LV.beamSources.forEach(src => {
         if (!src.condition(sig)) return;
 
         let ox = src.x;
@@ -2613,8 +3121,8 @@
           }
 
           // 2. Проверка кристаллов-приёмников
-          for (let i = 0; i < LEVEL_DATA.receivers.length; i++) {
-            const r = LEVEL_DATA.receivers[i];
+          for (let i = 0; i < LV.receivers.length; i++) {
+            const r = LV.receivers[i];
             const t = rayIntersectCircle(ox, oy, dx, dy, r.x, r.y, difficulty.receiverRadius);
             if (t !== null && t < bestT) {
               bestT = t;
@@ -2624,8 +3132,8 @@
           }
 
           // 3. Проверка поворотных зеркал
-          for (let i = 0; i < LEVEL_DATA.mirrors.length; i++) {
-            const m = LEVEL_DATA.mirrors[i];
+          for (let i = 0; i < LV.mirrors.length; i++) {
+            const m = LV.mirrors[i];
             const mRad = (state.mirrors[m.id] * Math.PI) / 180;
             const tx = Math.cos(mRad) * m.halfLen;
             const ty = Math.sin(mRad) * m.halfLen;
@@ -2669,7 +3177,7 @@
       });
 
       // Обновляем состояние приёмников и проигрываем аккорд при активации
-      LEVEL_DATA.receivers.forEach(r => {
+      LV.receivers.forEach(r => {
         const wasLit = state.prevReceivers[r.id];
         const isLit = !!hitReceivers[r.id];
         state.receivers[r.id] = isLit;
@@ -2711,7 +3219,7 @@
       let bestDist = CONFIG.PHYSICS.INTERACT_RADIUS;
       let chosen = null;
 
-      LEVEL_DATA.levers.forEach(lv => {
+      LV.levers.forEach(lv => {
         const d = Math.hypot(pcx - lv.x, pcy - (lv.y - 18));
         if (d < bestDist) {
           bestDist = d;
@@ -2720,7 +3228,7 @@
       });
 
       // 2. Ближайшее поворотное зеркало
-      LEVEL_DATA.mirrors.forEach(m => {
+      LV.mirrors.forEach(m => {
         const d = Math.hypot(pcx - m.x, pcy - m.y);
         if (d < bestDist) {
           bestDist = d;
@@ -2837,7 +3345,7 @@
       const playerList = [players.aang, players.katara];
 
       // 1. Нажимные плиты
-      LEVEL_DATA.plates.forEach(pl => {
+      LV.plates.forEach(pl => {
         const zone = { x: pl.x - pl.w * 0.5, y: pl.y - 12, w: pl.w, h: 14 };
         const wasActive = state.plates[pl.id];
         const isActive = playerList.some(p => p.alive && rectsOverlap(p, zone));
@@ -2846,7 +3354,7 @@
       });
 
       // 2. Временные кнопки
-      LEVEL_DATA.timedButtons.forEach(tb => {
+      LV.timedButtons.forEach(tb => {
         const zone = { x: tb.x - tb.w * 0.5, y: tb.y - 14, w: tb.w, h: 16 };
         const stepped = playerList.some(p => p.alive && rectsOverlap(p, zone));
         if (stepped) {
@@ -2873,7 +3381,7 @@
       const sig = getSignalMap();
 
       // 4. Ворота (плавное открытие/закрытие)
-      LEVEL_DATA.gates.forEach(g => {
+      LV.gates.forEach(g => {
         const target = g.condition(sig) ? 1 : 0;
         const cur = state.gates[g.id];
         const speed = 3.6;
@@ -2882,12 +3390,12 @@
       });
 
       // 5. Мосты
-      LEVEL_DATA.bridges.forEach(b => {
+      LV.bridges.forEach(b => {
         state.bridges[b.id] = !!b.condition(sig);
       });
 
       // 6. Взлетающие платформы + перенос стоящих персонажей
-      LEVEL_DATA.lifts.forEach(lf => {
+      LV.lifts.forEach(lf => {
         const cur = state.lifts[lf.id];
         cur.prevY = cur.y;
         cur.active = !!lf.condition(sig);
@@ -2919,7 +3427,7 @@
     }
 
     function checkCheckpoints() {
-      LEVEL_DATA.checkpoints.forEach((cp, idx) => {
+      LV.checkpoints.forEach((cp, idx) => {
         const st = checkpointsState[idx];
         if (!st || st.activated) return;
         const zone = { x: cp.x - 28, y: cp.y - 58, w: 56, h: 60 };
@@ -2957,6 +3465,8 @@
       AUDIO.death(element);
       const burstColor = p.kind === 'aang' ? '#b8f0ff' : '#58c9ff';
       spawnParticles(p.x + p.w * 0.5, p.y + p.h * 0.5, burstColor, 24, 150, 40);
+      // Полноэкранный актуальный мем 2026 года с затуханием 3 секунды
+      MEMES_2026.show(p.kind);
     }
 
     function checkHazardsAndDoors(dt) {
@@ -2966,8 +3476,8 @@
         if (!p.alive) continue;
 
         // 1. Стихийные зоны
-        for (let i = 0; i < LEVEL_DATA.hazards.length; i++) {
-          const hz = LEVEL_DATA.hazards[i];
+        for (let i = 0; i < LV.hazards.length; i++) {
+          const hz = LV.hazards[i];
           const safe = (hz.type === 'fire' && p.kind === 'aang') || (hz.type === 'water' && p.kind === 'katara');
           if (safe) continue;
 
@@ -2990,8 +3500,8 @@
         // 2. Патрульные стражи-сферы (смертельны обоим)
         const pCx = p.x + p.w * 0.5;
         const pCy = p.y + p.h * 0.5;
-        for (let i = 0; i < LEVEL_DATA.patrolOrbs.length; i++) {
-          const orb = LEVEL_DATA.patrolOrbs[i];
+        for (let i = 0; i < LV.patrolOrbs.length; i++) {
+          const orb = LV.patrolOrbs[i];
           const pos = getOrbPosition(orb);
           const effR = orb.r * (1 - margin);
           const nearestX = Math.max(p.x, Math.min(pos.x, p.x + p.w));
@@ -3008,8 +3518,8 @@
       checkCheckpoints();
 
       // Проверка финальных дверей
-      const dA = LEVEL_DATA.doors.aang;
-      const dK = LEVEL_DATA.doors.katara;
+      const dA = LV.doors.aang;
+      const dK = LV.doors.katara;
       const rectA = { x: dA.x - dA.w * 0.5, y: dA.y - dA.h, w: dA.w, h: dA.h };
       const rectK = { x: dK.x - dK.w * 0.5, y: dK.y - dK.h, w: dK.w, h: dK.h };
 
@@ -3017,12 +3527,27 @@
       players.katara.atDoor = players.katara.alive && rectsOverlap(players.katara, rectK);
 
       if (players.aang.atDoor && players.katara.atDoor) {
-        mode = 'victory_wait';
-        victoryTimer = CONFIG.VICTORY_DELAY;
+        const hasNextLevel = currentLevelIdx < LEVEL_DATA.levels.length - 1;
+        const bannerEl = document.getElementById('victoryBanner');
+        const titleEl = document.getElementById('victoryBannerTitle');
+        const subEl = document.getElementById('victoryBannerSub');
+
         AUDIO.victory();
         spawnParticles(dA.x, dA.y - 34, '#ffe38e', 22, 130, 30);
         spawnParticles(dK.x, dK.y - 34, '#7ae0ff', 22, 130, 30);
-        document.getElementById('victoryBanner').classList.add('visible');
+
+        if (hasNextLevel) {
+          mode = 'level_transition';
+          victoryTimer = 1.6;
+          if (titleEl) titleEl.textContent = '✦ Уровень 1 пройден! ✦';
+          if (subEl) subEl.textContent = `Впереди ${LEVEL_DATA.levels[currentLevelIdx + 1].name}...`;
+        } else {
+          mode = 'victory_wait';
+          victoryTimer = CONFIG.VICTORY_DELAY;
+          if (titleEl) titleEl.textContent = '✦ Оба храма пройдены! ✦';
+          if (subEl) subEl.textContent = 'Баланс достигнут — открываем тесты совместимости...';
+        }
+        if (bannerEl) bannerEl.classList.add('visible');
       }
     }
 
@@ -3049,10 +3574,23 @@
         }
       }
 
+      if (mode === 'level_transition') {
+        victoryTimer -= dt;
+        if (victoryTimer <= 0) {
+          document.getElementById('victoryBanner').classList.remove('visible');
+          MEMES_2026.hide();
+          loadLevel(currentLevelIdx + 1);
+          mode = 'playing';
+          showCheckpointToast(`✦ ${LV.name} ✦`);
+        }
+        return;
+      }
+
       if (mode === 'victory_wait') {
         victoryTimer -= dt;
         if (victoryTimer <= 0) {
           document.getElementById('victoryBanner').classList.remove('visible');
+          MEMES_2026.hide();
           mode = 'quiz';
           canvas.classList.add('blurred');
           QUIZ_UI.open({
@@ -3091,19 +3629,20 @@
     // РЕНДЕРИНГ CANVAS 2D (1600x900)
     // ========================================================
     function drawStoneBlock(x, y, w, h) {
-      ctx.fillStyle = CONFIG.PALETTE.stoneFill;
+      const th = LV.theme || CONFIG.PALETTE;
+      ctx.fillStyle = th.stoneFill || CONFIG.PALETTE.stoneFill;
       ctx.fillRect(x, y, w, h);
 
       // Светлая верхняя кромка
-      ctx.fillStyle = CONFIG.PALETTE.stoneTop;
+      ctx.fillStyle = th.stoneTop || CONFIG.PALETTE.stoneTop;
       ctx.fillRect(x, y, w, Math.min(4, h));
 
       // Нижняя тень
-      ctx.fillStyle = CONFIG.PALETTE.stoneDark;
+      ctx.fillStyle = th.stoneDark || CONFIG.PALETTE.stoneDark;
       ctx.fillRect(x, y + h - Math.min(4, h), w, Math.min(4, h));
 
       // Разбивка на каменные плиты
-      ctx.strokeStyle = CONFIG.PALETTE.stoneStroke;
+      ctx.strokeStyle = th.stoneStroke || CONFIG.PALETTE.stoneStroke;
       ctx.lineWidth = 1.5;
       ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
 
@@ -3119,7 +3658,7 @@
     }
 
     function drawHazards() {
-      LEVEL_DATA.hazards.forEach(hz => {
+      LV.hazards.forEach(hz => {
         ctx.save();
         let cMain, cGlow;
         if (hz.type === 'fire') {
@@ -3182,13 +3721,13 @@
     }
 
     function findTargetAnchor(targetId) {
-      const g = LEVEL_DATA.gates.find(i => i.id === targetId);
+      const g = LV.gates.find(i => i.id === targetId);
       if (g) return { x: g.x + g.w * 0.5, y: g.y + g.h * 0.5 };
-      const b = LEVEL_DATA.bridges.find(i => i.id === targetId);
+      const b = LV.bridges.find(i => i.id === targetId);
       if (b) return { x: b.x + b.w * 0.5, y: b.y + b.h * 0.5 };
-      const lf = LEVEL_DATA.lifts.find(i => i.id === targetId);
+      const lf = LV.lifts.find(i => i.id === targetId);
       if (lf) return { x: lf.x + lf.w * 0.5, y: state.lifts[lf.id].y + lf.h * 0.5 };
-      const src = LEVEL_DATA.beamSources.find(i => i.id === targetId);
+      const src = LV.beamSources.find(i => i.id === targetId);
       if (src) return { x: src.x, y: src.y };
       return null;
     }
@@ -3214,7 +3753,7 @@
         ctx.restore();
       };
 
-      LEVEL_DATA.plates.forEach(pl => {
+      LV.plates.forEach(pl => {
         const active = !!state.plates[pl.id];
         pl.targets.forEach(tid => {
           const anchor = findTargetAnchor(tid);
@@ -3222,7 +3761,7 @@
         });
       });
 
-      LEVEL_DATA.levers.forEach(lv => {
+      LV.levers.forEach(lv => {
         const active = !!state.levers[lv.id];
         lv.targets.forEach(tid => {
           const anchor = findTargetAnchor(tid);
@@ -3230,7 +3769,7 @@
         });
       });
 
-      LEVEL_DATA.timedButtons.forEach(tb => {
+      LV.timedButtons.forEach(tb => {
         const active = state.timed[tb.id] > 0;
         tb.targets.forEach(tid => {
           const anchor = findTargetAnchor(tid);
@@ -3238,7 +3777,7 @@
         });
       });
 
-      LEVEL_DATA.receivers.forEach(r => {
+      LV.receivers.forEach(r => {
         const active = !!state.receivers[r.id];
         r.targets.forEach(tid => {
           const anchor = findTargetAnchor(tid);
@@ -3249,7 +3788,7 @@
 
     function drawMechanisms() {
       // 1. Ворота
-      LEVEL_DATA.gates.forEach(g => {
+      LV.gates.forEach(g => {
         const openRatio = state.gates[g.id];
         const curH = g.h * (1 - openRatio);
         if (curH > 1) {
@@ -3268,7 +3807,7 @@
       });
 
       // 2. Мосты (пунктирный контур, когда неактивны; светящийся камень, когда активны)
-      LEVEL_DATA.bridges.forEach(b => {
+      LV.bridges.forEach(b => {
         const active = state.bridges[b.id];
         if (active) {
           ctx.fillStyle = '#4a3f36';
@@ -3290,7 +3829,7 @@
       });
 
       // 3. Взлетающие платформы
-      LEVEL_DATA.lifts.forEach(lf => {
+      LV.lifts.forEach(lf => {
         const cur = state.lifts[lf.id];
         // Направляющие рельсы шахты
         ctx.save();
@@ -3330,7 +3869,7 @@
       });
 
       // 4. Нажимные плиты
-      LEVEL_DATA.plates.forEach(pl => {
+      LV.plates.forEach(pl => {
         const active = state.plates[pl.id];
         const h = active ? 4 : 9;
         ctx.fillStyle = '#332b25';
@@ -3343,7 +3882,7 @@
       });
 
       // 5. Временные кнопки с круговым индикатором таймера
-      LEVEL_DATA.timedButtons.forEach(tb => {
+      LV.timedButtons.forEach(tb => {
         const rem = state.timed[tb.id];
         const ratio = rem / difficulty.timedDuration;
         const active = rem > 0;
@@ -3389,7 +3928,7 @@
       });
 
       // 6. Рычаги
-      LEVEL_DATA.levers.forEach(lv => {
+      LV.levers.forEach(lv => {
         const on = state.levers[lv.id];
         ctx.save();
         ctx.fillStyle = '#382f28';
@@ -3424,7 +3963,7 @@
 
       // 7. Источники луча
       const sig = getSignalMap();
-      LEVEL_DATA.beamSources.forEach(src => {
+      LV.beamSources.forEach(src => {
         const on = src.condition(sig);
         ctx.save();
         ctx.translate(src.x, src.y);
@@ -3442,7 +3981,7 @@
       });
 
       // 8. Поворотные зеркала
-      LEVEL_DATA.mirrors.forEach(m => {
+      LV.mirrors.forEach(m => {
         const deg = state.mirrors[m.id];
         const rad = (deg * Math.PI) / 180;
         const near = isAnyPlayerNear(m.x, m.y);
@@ -3487,7 +4026,7 @@
       });
 
       // 9. Кристаллы-приёмники
-      LEVEL_DATA.receivers.forEach(r => {
+      LV.receivers.forEach(r => {
         const lit = state.receivers[r.id];
         const rad = difficulty.receiverRadius;
         ctx.save();
@@ -3596,7 +4135,7 @@
     }
 
     function drawCheckpoints() {
-      LEVEL_DATA.checkpoints.forEach((cp, idx) => {
+      LV.checkpoints.forEach((cp, idx) => {
         const st = checkpointsState[idx] || { aangTouched: false, kataraTouched: false, activated: false };
         ctx.save();
         ctx.translate(cp.x, cp.y);
@@ -3666,7 +4205,7 @@
     }
 
     function drawPatrolOrbs() {
-      LEVEL_DATA.patrolOrbs.forEach(orb => {
+      LV.patrolOrbs.forEach(orb => {
         const pos = getOrbPosition(orb);
         ctx.save();
 
@@ -3711,8 +4250,8 @@
 
     function drawDoors() {
       const entries = [
-        { d: LEVEL_DATA.doors.aang, active: players.aang.atDoor, color: CONFIG.PALETTE.aangTunic, symbol: '🌪', label: 'Аанг' },
-        { d: LEVEL_DATA.doors.katara, active: players.katara.atDoor, color: CONFIG.PALETTE.kataraParka, symbol: '💧', label: 'Катара' }
+        { d: LV.doors.aang, active: players.aang.atDoor, color: CONFIG.PALETTE.aangTunic, symbol: '🌪', label: 'Аанг' },
+        { d: LV.doors.katara, active: players.katara.atDoor, color: CONFIG.PALETTE.kataraParka, symbol: '💧', label: 'Катара' }
       ];
 
       entries.forEach(({ d, active, color, symbol, label }) => {
@@ -3911,8 +4450,8 @@
       drawHintLines();
 
       // Статичные блоки храма
-      for (let i = 0; i < LEVEL_DATA.solids.length; i++) {
-        const s = LEVEL_DATA.solids[i];
+      for (let i = 0; i < LV.solids.length; i++) {
+        const s = LV.solids[i];
         drawStoneBlock(s.x, s.y, s.w, s.h);
       }
 
@@ -3968,14 +4507,18 @@
       const attEl = document.getElementById('hudAttempts');
       const diffEl = document.getElementById('hudDiffBadge');
       const cpEl = document.getElementById('hudCheckpoint');
+      const lvlEl = document.getElementById('hudLevel');
       if (timerEl) timerEl.textContent = formatTime(elapsedRunTime);
       if (attEl) attEl.textContent = String(attempts);
       if (diffEl) {
         diffEl.textContent = difficulty.label;
         diffEl.className = `hud-badge ${difficulty.id}`;
       }
+      if (lvlEl) {
+        lvlEl.textContent = `${currentLevelIdx + 1} / ${LEVEL_DATA.levels.length}`;
+      }
       if (cpEl) {
-        cpEl.textContent = activeCheckpointIdx >= 0 ? LEVEL_DATA.checkpoints[activeCheckpointIdx].label : 'Ярус I';
+        cpEl.textContent = activeCheckpointIdx >= 0 ? LV.checkpoints[activeCheckpointIdx].label : 'Ярус I';
       }
     }
 
@@ -3991,6 +4534,7 @@
     function startNewGame(diffId) {
       AUDIO.unlock();
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      MEMES_2026.hide();
       difficulty = CONFIG.DIFFICULTIES[diffId] || CONFIG.DIFFICULTIES.normal;
       elapsedRunTime = 0;
       attempts = 1;
@@ -4000,9 +4544,10 @@
       document.getElementById('pauseOverlay').classList.add('hidden');
       document.getElementById('quizOverlay').classList.add('hidden');
       document.getElementById('hudBar').classList.add('visible');
-      resetLevel(false, true);
+      loadLevel(0);
       mode = 'playing';
       AUDIO.uiConfirm();
+      showCheckpointToast(`✦ ${LV.name} ✦`);
     }
 
     function togglePause() {
@@ -4016,21 +4561,49 @@
       }
     }
 
+    function skipCurrentLevel() {
+      if (mode !== 'playing' && mode !== 'paused') return;
+      if (mode === 'paused') {
+        document.getElementById('pauseOverlay').classList.add('hidden');
+      }
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      keysDown.clear();
+      MEMES_2026.hide();
+
+      const hasNextLevel = currentLevelIdx < LEVEL_DATA.levels.length - 1;
+      if (hasNextLevel) {
+        AUDIO.checkpoint();
+        loadLevel(currentLevelIdx + 1);
+        mode = 'playing';
+        showCheckpointToast(`⏭ Пропуск → ${LV.name}`);
+      } else {
+        AUDIO.victory();
+        mode = 'quiz';
+        canvas.classList.add('blurred');
+        QUIZ_UI.open({
+          difficultyId: difficulty.id,
+          difficultyLabel: difficulty.label,
+          timeSec: elapsedRunTime,
+          attempts
+        });
+      }
+    }
+
     function returnToMenu() {
       mode = 'menu';
       keysDown.clear();
+      MEMES_2026.hide();
       canvas.classList.remove('blurred');
       document.getElementById('pauseOverlay').classList.add('hidden');
       document.getElementById('quizOverlay').classList.add('hidden');
       document.getElementById('victoryBanner').classList.remove('visible');
       document.getElementById('hudBar').classList.remove('visible');
       document.getElementById('menuOverlay').classList.remove('hidden');
-      resetLevel(false, true);
+      loadLevel(0);
     }
 
     function init() {
-      buildStaticBackdrop();
-      resetLevel(false, true);
+      loadLevel(0);
 
       // Единый обработчик клавиатуры без залипания клавиш
       window.addEventListener('keydown', (e) => {
@@ -4100,22 +4673,29 @@
       document.getElementById('hudRestartBtn').addEventListener('click', () => {
         if (mode === 'playing' || mode === 'paused') {
           if (mode === 'paused') togglePause();
-          resetLevel(true);
+          resetLevel(true, false);
           AUDIO.mechanism();
         }
       });
+      document.getElementById('hudSkipBtn').addEventListener('click', () => skipCurrentLevel());
       document.getElementById('hudPauseBtn').addEventListener('click', () => togglePause());
       document.getElementById('resumeBtn').addEventListener('click', () => togglePause());
+      document.getElementById('pauseSkipBtn').addEventListener('click', () => skipCurrentLevel());
       document.getElementById('pauseRestartBtn').addEventListener('click', () => {
         togglePause();
         resetLevel(true, false);
+        AUDIO.mechanism();
+      });
+      document.getElementById('pauseLevelRestartBtn').addEventListener('click', () => {
+        togglePause();
+        resetLevel(true, true);
         AUDIO.mechanism();
       });
       document.getElementById('pauseFullRestartBtn').addEventListener('click', () => {
         togglePause();
         elapsedRunTime = 0;
         attempts = 1;
-        resetLevel(false, true);
+        loadLevel(0);
         AUDIO.mechanism();
       });
       document.getElementById('pauseMenuBtn').addEventListener('click', () => returnToMenu());
@@ -4128,17 +4708,19 @@
       startNewGame,
       returnToMenu,
       resetLevel,
+      skipCurrentLevel,
       getMode: () => mode,
       // Вспомогательные геттеры для отладки и автотестов
       _debug: {
-        getState: () => ({ mode, difficulty, players, state, beams, activeCheckpointIdx, checkpointsState }),
+        getState: () => ({ mode, currentLevelIdx, levelId: LV.id, difficulty, players, state, beams, activeCheckpointIdx, checkpointsState }),
         setMirror: (id, deg) => { state.mirrors[id] = deg; computeBeams(); },
         setLever: (id, val) => { state.levers[id] = val; computeBeams(); },
+        loadLevel: (idx) => loadLevel(idx),
         triggerVictoryNow: () => {
-          players.aang.x = LEVEL_DATA.doors.aang.x - 14;
-          players.aang.y = LEVEL_DATA.doors.aang.y - 44;
-          players.katara.x = LEVEL_DATA.doors.katara.x - 14;
-          players.katara.y = LEVEL_DATA.doors.katara.y - 44;
+          players.aang.x = LV.doors.aang.x - 14;
+          players.aang.y = LV.doors.aang.y - 44;
+          players.katara.x = LV.doors.katara.x - 14;
+          players.katara.y = LV.doors.katara.y - 44;
         }
       }
     };
